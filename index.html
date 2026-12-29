@@ -91,6 +91,11 @@
       <button class="back-to-animes-btn" onclick="voltarParaAnimes()"><i class="fas fa-arrow-left"></i> Voltar para Animes</button>
     </div>
   </div>
+
+  <!-- Comentários Disqus -->
+  <h3 style="margin: 50px 0 20px; text-align:center; color:#e50914; font-weight:600;">Comentários sobre este anime</h3>
+  <div id="disqus_thread" style="margin: 20px 5% 50px; padding: 20px; background: #111; border-radius: 12px;"></div>
+  <noscript>Por favor ative o JavaScript para ver os <a href="https://disqus.com/?ref_noscript">comentários com Disqus.</a></noscript>
 </div>
 
 <div id="playerScreen">
@@ -162,6 +167,25 @@
       lista.appendChild(btn);
     });
     document.getElementById('emBreve').style.display = episodios.length ? 'none' : 'block';
+    carregarDisqus(id);
+  }
+
+  let disqusCarregado = false;
+  function carregarDisqus(id) {
+    const config = function () {
+      this.page.url = window.location.href.split('#')[0] + '#' + id;
+      this.page.identifier = 'animeflix-' + id;
+    };
+    if (disqusCarregado && window.DISQUS) {
+      window.DISQUS.reset({ reload: true, config: config });
+      return;
+    }
+    window.disqus_config = config;
+    const d = document, s = d.createElement('script');
+    s.src = 'https://animeon-3.disqus.com/embed.js';
+    s.setAttribute('data-timestamp', +new Date());
+    s.onload = () => { disqusCarregado = true; };
+    (d.head || d.body).appendChild(s);
   }
 
   function tocarEpisodio(id, indice) {
