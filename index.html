@@ -56,11 +56,62 @@
     .novidade-card { min-width:260px; max-width:300px; }
     .novidade-card img { height:150px; }
     .novidade-tag { position:absolute; top:8px; left:8px; background:#e50914; color:#fff; font-size:0.75rem; font-weight:700; padding:4px 10px; border-radius:6px; z-index:5; }
+
+    /* Login */
+    #loginScreen { display:none; min-height:100dvh; background:radial-gradient(circle at 50% 0%, rgba(229,9,20,0.28), transparent 55%), #000; align-items:center; justify-content:center; padding:28px 18px; }
+    .login-card { width:min(420px,100%); background:rgba(17,17,17,0.92); border:1px solid #333; border-radius:20px; padding:38px 28px 30px; box-shadow:0 20px 60px rgba(0,0,0,0.8); text-align:center; }
+    .login-logo { font-size:clamp(2.1rem,9vw,3rem); font-weight:700; letter-spacing:-1px; line-height:1; }
+    .login-logo span { color:#e50914; }
+    .login-sub { color:#ccc; margin:12px 0 28px; }
+    .login-campo { text-align:left; margin-bottom:16px; }
+    .login-campo label { display:block; font-size:0.9rem; color:#ddd; margin-bottom:7px; font-weight:500; }
+    .login-campo input { width:100%; background:#222; border:1px solid #444; color:#fff; border-radius:10px; padding:15px 16px; font-size:1rem; font-family:inherit; outline:none; }
+    .login-campo input:focus { border-color:#e50914; box-shadow:0 0 0 3px rgba(229,9,20,0.25); }
+    .login-btn { width:100%; background:#e50914; color:#fff; border:none; border-radius:10px; padding:16px; font-size:1.1rem; font-weight:700; cursor:pointer; font-family:inherit; margin-top:6px; transition:0.25s; }
+    .login-btn:hover { background:#f6121d; transform:scale(1.02); }
+    .criar-conta-btn { width:100%; background:transparent; color:#fff; border:1px solid #555; border-radius:10px; padding:15px; font-size:1.05rem; font-weight:600; cursor:pointer; font-family:inherit; margin-top:12px; }
+    .criar-conta-btn:hover { border-color:#e50914; color:#ff4d55; }
+    .convidado-btn { background:none; border:none; color:#bbb; font-family:inherit; font-size:1rem; cursor:pointer; margin-top:20px; text-decoration:underline; }
+    .login-erro { display:none; background:rgba(229,9,20,0.15); border:1px solid rgba(229,9,20,0.6); color:#ffb3b8; border-radius:10px; padding:12px; margin-bottom:16px; font-size:0.95rem; }
+    .login-aviso { color:#888; font-size:0.82rem; margin-top:22px; line-height:1.45; }
+    .topo-usuario { position:absolute; top:20px; left:20px; z-index:100; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 110px); }
+    .topo-logo { font-weight:700; font-size:1.25rem; text-shadow:2px 2px 8px #000; white-space:nowrap; }
+    .topo-logo span { color:#e50914; }
+    .usuario-email { color:#eee; font-size:0.85rem; max-width:34vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-shadow:1px 1px 6px #000; }
+    .sair-btn { background:rgba(0,0,0,0.55); color:#fff; border:1px solid rgba(255,255,255,0.45); border-radius:50px; padding:9px 16px; font-family:inherit; font-weight:600; cursor:pointer; }
+    .sair-btn:hover { background:#e50914; border-color:#e50914; }
+    @media (max-width:560px) { .usuario-email { display:none; } .topo-logo { font-size:1.05rem; } }
   </style>
 </head>
 <body>
 
-<div id="mainScreen">
+
+<div id="loginScreen">
+  <form class="login-card" id="loginForm" novalidate>
+    <div class="login-logo">Anime<span>Flix</span> TV</div>
+    <p class="login-sub">Entre para continuar de onde parou.</p>
+    <div class="login-erro" id="loginErro" role="alert"></div>
+    <div class="login-campo">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" autocomplete="email" placeholder="seu@email.com">
+    </div>
+    <div class="login-campo">
+      <label for="loginSenha">Senha</label>
+      <input id="loginSenha" type="password" autocomplete="current-password" placeholder="Sua senha">
+    </div>
+    <button class="login-btn" type="submit">Entrar</button>
+    <button class="criar-conta-btn" type="button" id="criarContaBtn">Criar conta</button>
+    <button class="convidado-btn" type="button" id="convidadoBtn">Continuar sem conta</button>
+    <p class="login-aviso">Por enquanto, sua conta fica guardada neste aparelho. Em breve ela vai acompanhar você em qualquer celular.</p>
+  </form>
+</div>
+
+<div id="mainScreen" style="display:none;">
+  <div class="topo-usuario">
+    <div class="topo-logo">Anime<span>Flix</span> TV</div>
+    <span class="usuario-email" id="usuarioAtual"></span>
+    <button class="sair-btn" type="button" id="sairBtn" onclick="sairDaConta()">Sair</button>
+  </div>
   <div class="search-container">
     <input type="text" id="searchInput" class="search-bar" placeholder="Buscar anime..." aria-label="Buscar anime">
     <i class="fas fa-search search-icon"></i>
@@ -180,6 +231,138 @@
     return m + ':' + String(s).padStart(2, '0');
   }
 
+
+  // ===== Login (por enquanto LOCAL, neste aparelho) =====
+  // As contas ficam no localStorage deste navegador, com a senha guardada
+  // só como hash com salt (nunca a senha pura). Isso NÃO é segurança de
+  // verdade nem acompanha a pessoa em outro celular: depois, ligar num
+  // backend de verdade (ex.: Firebase ou Supabase) trocando as funções
+  // entrar/criarConta/sessaoAtual por chamadas ao servidor.
+  // Progresso e favoritos são separados por email; convidado tem os dele.
+  function sessaoAtual() { return lerJSON('animeflix_sessao', null); }
+  function emailAtual() {
+    const sessao = sessaoAtual();
+    return sessao && sessao.email ? sessao.email : null;
+  }
+  function chaveProgresso() { return 'animeflix_progresso_' + (emailAtual() || 'convidado'); }
+  function chaveFavoritos() { return 'animeflix_favoritos_' + (emailAtual() || 'convidado'); }
+
+  async function hashSenha(senha, salt) {
+    const texto = salt + ':' + senha;
+    if (window.crypto && crypto.subtle) {
+      const dados = new TextEncoder().encode(texto);
+      const resumo = await crypto.subtle.digest('SHA-256', dados);
+      return [...new Uint8Array(resumo)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // Reserva simples se o navegador não tiver crypto.subtle.
+    let h = 5381;
+    for (let i = 0; i < texto.length; i++) h = ((h << 5) + h + texto.charCodeAt(i)) >>> 0;
+    return 'simples-' + h.toString(16);
+  }
+  function novoSalt() {
+    if (window.crypto && crypto.getRandomValues) {
+      return [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return String(Date.now()) + Math.random().toString(16).slice(2);
+  }
+  function mostrarErroLogin(mensagem) {
+    const erro = document.getElementById('loginErro');
+    erro.textContent = mensagem;
+    erro.style.display = mensagem ? 'block' : 'none';
+  }
+  function lerCamposLogin() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const senha = document.getElementById('loginSenha').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      mostrarErroLogin('Escreva um email válido, tipo seu@email.com.');
+      return null;
+    }
+    if (senha.length < 6) {
+      mostrarErroLogin('A senha precisa ter pelo menos 6 letras ou números.');
+      return null;
+    }
+    mostrarErroLogin('');
+    return { email, senha };
+  }
+  function abrirSite() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('detailsScreen').style.display = 'none';
+    document.getElementById('playerScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'block';
+    const email = emailAtual();
+    document.getElementById('usuarioAtual').textContent = email || 'Convidado';
+    document.getElementById('sairBtn').textContent = email ? 'Sair' : 'Entrar';
+    atualizarFileiras();
+    window.scrollTo(0, 0);
+  }
+  function mostrarLogin() {
+    document.getElementById('mainScreen').style.display = 'none';
+    document.getElementById('detailsScreen').style.display = 'none';
+    document.getElementById('playerScreen').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('loginSenha').value = '';
+    mostrarErroLogin('');
+  }
+  async function entrarNaConta() {
+    const campos = lerCamposLogin();
+    if (!campos) return;
+    const contas = lerJSON('animeflix_contas', {});
+    const conta = contas[campos.email];
+    if (!conta) {
+      mostrarErroLogin('Essa conta ainda não existe neste aparelho. Toque em Criar conta.');
+      return;
+    }
+    if (await hashSenha(campos.senha, conta.salt) !== conta.hash) {
+      mostrarErroLogin('Senha errada. Confira e tente de novo.');
+      return;
+    }
+    salvarJSON('animeflix_sessao', { email: campos.email });
+    abrirSite();
+  }
+  async function criarConta() {
+    const campos = lerCamposLogin();
+    if (!campos) return;
+    const contas = lerJSON('animeflix_contas', {});
+    if (contas[campos.email]) {
+      mostrarErroLogin('Já existe uma conta com esse email neste aparelho. Toque em Entrar.');
+      return;
+    }
+    const salt = novoSalt();
+    contas[campos.email] = { salt, hash: await hashSenha(campos.senha, salt), criadaEm: Date.now() };
+    salvarJSON('animeflix_contas', contas);
+    salvarJSON('animeflix_sessao', { email: campos.email });
+    abrirSite();
+  }
+  function entrarComoConvidado() {
+    salvarJSON('animeflix_sessao', { convidado: true });
+    abrirSite();
+  }
+  function sairDaConta() {
+    try { localStorage.removeItem('animeflix_sessao'); } catch (e) {}
+    mostrarLogin();
+  }
+  document.getElementById('loginForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    entrarNaConta();
+  });
+  document.getElementById('criarContaBtn').addEventListener('click', criarConta);
+  document.getElementById('convidadoBtn').addEventListener('click', entrarComoConvidado);
+
+  // Migra progresso/favoritos antigos (sem conta) para o convidado,
+  // sem apagar nada se já existir dado de convidado.
+  (function migrarDadosAntigos() {
+    try {
+      const progressoAntigo = localStorage.getItem('animeflix_progresso');
+      if (progressoAntigo && !localStorage.getItem('animeflix_progresso_convidado')) {
+        localStorage.setItem('animeflix_progresso_convidado', progressoAntigo);
+      }
+      const favoritosAntigos = localStorage.getItem('animeflix_favoritos');
+      if (favoritosAntigos && !localStorage.getItem('animeflix_favoritos_convidado')) {
+        localStorage.setItem('animeflix_favoritos_convidado', favoritosAntigos);
+      }
+    } catch (e) {}
+  })();
+
   function renderNovidades() {
     const row = document.getElementById('rowNovidades');
     row.innerHTML = '';
@@ -200,7 +383,7 @@
   }
 
   function renderContinuar() {
-    const progresso = lerJSON('animeflix_progresso', {});
+    const progresso = lerJSON(chaveProgresso(), {});
     const itens = Object.keys(progresso)
       .map(chave => ({ chave, ...progresso[chave] }))
       .filter(i => ANIME[i.id] && (ANIME[i.id].episodios || [])[i.episodio] && i.tempo > 5)
@@ -226,9 +409,9 @@
       remover.title = 'Remover de Continuar assistindo';
       remover.onclick = ev => {
         ev.stopPropagation();
-        const p = lerJSON('animeflix_progresso', {});
+        const p = lerJSON(chaveProgresso(), {});
         delete p[i.chave];
-        salvarJSON('animeflix_progresso', p);
+        salvarJSON(chaveProgresso(), p);
         renderContinuar();
       };
       btn.appendChild(remover);
@@ -237,7 +420,7 @@
     document.getElementById('rowContinuarWrap').style.display = itens.length ? 'block' : 'none';
   }
 
-  function favoritos() { return lerJSON('animeflix_favoritos', []); }
+  function favoritos() { return lerJSON(chaveFavoritos(), []); }
   function atualizarBotaoFavorito() {
     const ativo = favoritos().includes(animeAtual);
     const btn = document.getElementById('favBtn');
@@ -248,7 +431,7 @@
     if (!animeAtual) return;
     let favs = favoritos();
     favs = favs.includes(animeAtual) ? favs.filter(f => f !== animeAtual) : [...favs, animeAtual];
-    salvarJSON('animeflix_favoritos', favs);
+    salvarJSON(chaveFavoritos(), favs);
     atualizarBotaoFavorito();
     renderFavoritos();
   }
@@ -274,7 +457,7 @@
     document.getElementById('rowMeus').appendChild(criarCard(id));
     document.getElementById('rowTodos').appendChild(criarCard(id));
   });
-  atualizarFileiras();
+  if (sessaoAtual()) abrirSite(); else mostrarLogin();
 
   function abrirDetalhes(id) {
     animeAtual = id;
@@ -348,7 +531,7 @@
     document.getElementById('playerTitle').textContent = a.titulo + ' - ' + ep.titulo;
     const video = document.getElementById('playerVideo');
     video.poster = a.thumb;
-    const salvo = lerJSON('animeflix_progresso', {})[id + '_' + indice];
+    const salvo = lerJSON(chaveProgresso(), {})[id + '_' + indice];
     video.onloadedmetadata = () => {
       if (salvo && salvo.tempo > 5 && video.duration && salvo.tempo < video.duration - 10) {
         video.currentTime = salvo.tempo;
@@ -362,12 +545,12 @@
   function salvarProgresso() {
     const video = document.getElementById('playerVideo');
     if (!animeAtual || episodioAtual < 0 || !video.duration || video.currentTime <= 5) return;
-    const progresso = lerJSON('animeflix_progresso', {});
+    const progresso = lerJSON(chaveProgresso(), {});
     progresso[animeAtual + '_' + episodioAtual] = {
       id: animeAtual, episodio: episodioAtual,
       tempo: video.currentTime, duracao: video.duration, atualizado: Date.now()
     };
-    salvarJSON('animeflix_progresso', progresso);
+    salvarJSON(chaveProgresso(), progresso);
   }
   const playerVideoEl = document.getElementById('playerVideo');
   playerVideoEl.addEventListener('timeupdate', () => {
@@ -375,9 +558,9 @@
   });
   playerVideoEl.addEventListener('pause', salvarProgresso);
   playerVideoEl.addEventListener('ended', () => {
-    const progresso = lerJSON('animeflix_progresso', {});
+    const progresso = lerJSON(chaveProgresso(), {});
     delete progresso[animeAtual + '_' + episodioAtual];
-    salvarJSON('animeflix_progresso', progresso);
+    salvarJSON(chaveProgresso(), progresso);
     renderContinuar();
   });
 
