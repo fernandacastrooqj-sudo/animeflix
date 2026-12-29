@@ -171,6 +171,19 @@
     .config-estado { color:#bbb; padding:18px 0 4px; line-height:1.5; }
     .config-marcar-vistas { background:rgba(255,255,255,0.15); color:#fff; border:1px solid #555; border-radius:50px; padding:12px 24px; font-family:inherit; font-weight:600; cursor:pointer; margin-top:16px; }
     .sobre-texto { color:#ddd; font-size:1.05rem; line-height:1.65; padding-top:14px; white-space:pre-wrap; }
+    .sobre-conteudo { padding-top:18px; }
+    .sobre-hero { background:linear-gradient(135deg,#161616 0%,#0d0d0d 100%); border:1px solid #222; border-radius:16px; padding:28px 24px; margin-bottom:20px; box-shadow:0 10px 30px rgba(229,9,20,0.15); }
+    .sobre-hero h2 { font-size:1.9rem; line-height:1.2; margin-bottom:14px; }
+    .sobre-hero h2 span { color:#e50914; }
+    .sobre-hero p { color:#ccc; font-size:1.02rem; line-height:1.65; margin-bottom:12px; }
+    .sobre-hero p:last-child { margin-bottom:0; }
+    .sobre-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:20px; }
+    .sobre-card { background:#111; border:1px solid #1f1f1f; border-radius:12px; padding:22px; }
+    .sobre-card i { color:#e50914; font-size:1.8rem; margin-bottom:12px; }
+    .sobre-card h3 { font-size:1.15rem; margin-bottom:8px; }
+    .sobre-card p { color:#aaa; font-size:0.95rem; line-height:1.5; }
+    .sobre-aviso { background:#111; border-left:4px solid #e50914; border-radius:8px; color:#bbb; font-size:0.95rem; line-height:1.6; padding:18px; }
+    .sobre-rodape { color:#777; font-size:0.92rem; text-align:center; padding:24px 8px 4px; }
     .config-item.excluir .config-item-titulo, .config-item.excluir > i { color:#ff4d55; }
     .excluir-aviso { color:#ddd; line-height:1.55; padding-top:14px; }
     .excluir-aviso strong { color:#ff8f96; }
@@ -363,8 +376,34 @@
       </span>
     </button>
     <div class="config-painel" id="painelSobre">
-      <!-- Placeholder: trocar pelo texto/arquivo que o Matheus mandar, sem mudar as palavras dele. -->
-      <p class="sobre-texto" id="sobreAnimeflixTexto">Em breve kk 💜</p>
+      <div class="sobre-conteudo" id="sobreAnimeflixTexto">
+        <section class="sobre-hero">
+          <h2>Sobre o <span>AnimeFlix TV</span></h2>
+          <p>O <strong>AnimeFlix TV</strong> é uma plataforma criada para reunir os melhores animes em um só lugar, oferecendo uma experiência rápida, organizada e fácil de navegar tanto no celular quanto na TV ou computador.</p>
+          <p>Nosso objetivo é facilitar o acesso aos seus títulos favoritos com carregamento leve, busca instantânea e reprodução contínua de episódios.</p>
+        </section>
+        <section class="sobre-cards">
+          <div class="sobre-card">
+            <i class="fas fa-closed-captioning"></i>
+            <h3>Dublados e Legendados</h3>
+            <p>Catálogo variado com opções dubladas em português e legendadas para você assistir do jeito que preferir.</p>
+          </div>
+          <div class="sobre-card">
+            <i class="fas fa-tv"></i>
+            <h3>Feito para Qualquer Tela</h3>
+            <p>Interface escura e adaptável, pensada para rodar liso em smartphones, navegadores e Smart TVs.</p>
+          </div>
+          <div class="sobre-card">
+            <i class="fas fa-bolt"></i>
+            <h3>Rápido e Organizado</h3>
+            <p>Separação por categorias, busca por nome e reprodução automática para o próximo episódio.</p>
+          </div>
+        </section>
+        <section class="sobre-aviso">
+          <strong>Aviso importante:</strong> O AnimeFlix TV atua apenas como um indexador e organizador de links disponíveis publicamente na internet. Nenhum arquivo de vídeo é hospedado diretamente em nossos servidores.
+        </section>
+        <p class="sobre-rodape">© 2026 todos os direitos reservados Ana Alice</p>
+      </div>
     </div>
 
     <div id="configExcluirWrap" style="display:none;">
