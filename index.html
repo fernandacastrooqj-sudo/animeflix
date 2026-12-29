@@ -140,7 +140,7 @@
     <button class="login-btn" type="submit">Entrar</button>
     <button class="criar-conta-btn" type="button" id="criarContaBtn">Criar conta</button>
     <button class="convidado-btn" type="button" id="convidadoBtn">Continuar sem conta</button>
-    <p class="login-aviso">Por enquanto, sua conta fica guardada neste aparelho. Em breve ela vai acompanhar você em qualquer celular.</p>
+    <p class="login-aviso">Sua conta fica guardada na nuvem e acompanha você em qualquer celular. Sem conta, seus dados ficam só neste aparelho.</p>
   </form>
 </div>
 
@@ -263,7 +263,7 @@
   <div class="perfil-favoritos-row">
     <div class="row-container" id="perfilFavoritos"></div>
   </div>
-  <p class="perfil-aviso">Por enquanto seu perfil fica guardado neste aparelho. Seguidores e seguindo chegam junto com o cadastro na nuvem.</p>
+  <p class="perfil-aviso">Com conta, seu perfil fica guardado na nuvem. Como convidado, ele fica só neste aparelho. Seguidores e seguindo chegam em breve.</p>
 </div>
 
 <div id="playerScreen">
@@ -275,6 +275,7 @@
 </div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const ANIME = {
     magic: {
@@ -322,41 +323,33 @@
   }
 
 
-  // ===== Login (por enquanto LOCAL, neste aparelho) =====
-  // As contas ficam no localStorage deste navegador, com a senha guardada
-  // só como hash com salt (nunca a senha pura). Isso NÃO é segurança de
-  // verdade nem acompanha a pessoa em outro celular: depois, ligar num
-  // backend de verdade (ex.: Firebase ou Supabase) trocando as funções
-  // entrar/criarConta/sessaoAtual por chamadas ao servidor.
-  // Progresso e favoritos são separados por email; convidado tem os dele.
+  // ===== Login: Supabase (nuvem) + convidado local =====
+  // Conta de verdade via Supabase Auth (email/senha): perfil, likes,
+  // favoritos e progresso ficam na nuvem e acompanham em qualquer celular.
+  // Convidado continua 100% local neste aparelho (fallback).
+  // A chave publishable é pública por desenho; quem protege os dados são
+  // as policies (RLS) das tabelas no Supabase.
+  const SUPABASE_URL = 'https://ytuthncumipllcttvakk.supabase.co';
+  const SUPABASE_PUBLISHABLE = 'sb_publishable_x-PcWh6zCkeBBSBK7vsN8w_QwBjdRhc';
+  const sb = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE)
+    : null;
+  let usuarioNuvem = null;      // user do Supabase Auth, ou null (convidado/sem login)
+  let perfilNuvem = null;       // linha da tabela perfis do usuário logado
+  let likesNuvemTotal = {};     // anime_id -> total público de likes na nuvem
+  let likesNuvemCarregados = false;
+
   function sessaoAtual() { return lerJSON('animeflix_sessao', null); }
   function emailAtual() {
+    if (usuarioNuvem && usuarioNuvem.email) return usuarioNuvem.email.toLowerCase();
     const sessao = sessaoAtual();
-    return sessao && sessao.email ? sessao.email : null;
+    return sessao && sessao.email && !sessao.convidado ? sessao.email : null;
   }
   function chaveProgresso() { return 'animeflix_progresso_' + (emailAtual() || 'convidado'); }
   function chaveFavoritos() { return 'animeflix_favoritos_' + (emailAtual() || 'convidado'); }
   function chaveLikes() { return 'animeflix_likes_' + (emailAtual() || 'convidado'); }
   function chavePerfil() { return 'animeflix_perfil_' + (emailAtual() || 'convidado'); }
 
-  async function hashSenha(senha, salt) {
-    const texto = salt + ':' + senha;
-    if (window.crypto && crypto.subtle) {
-      const dados = new TextEncoder().encode(texto);
-      const resumo = await crypto.subtle.digest('SHA-256', dados);
-      return [...new Uint8Array(resumo)].map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    // Reserva simples se o navegador não tiver crypto.subtle.
-    let h = 5381;
-    for (let i = 0; i < texto.length; i++) h = ((h << 5) + h + texto.charCodeAt(i)) >>> 0;
-    return 'simples-' + h.toString(16);
-  }
-  function novoSalt() {
-    if (window.crypto && crypto.getRandomValues) {
-      return [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    return String(Date.now()) + Math.random().toString(16).slice(2);
-  }
   function mostrarErroLogin(mensagem) {
     const erro = document.getElementById('loginErro');
     erro.textContent = mensagem;
@@ -375,6 +368,17 @@
     }
     mostrarErroLogin('');
     return { email, senha };
+  }
+  function traduzirErroAuth(error, acao) {
+    const msg = (error && error.message) || '';
+    if (/invalid login credentials/i.test(msg)) return 'Email ou senha errados. Confira e tente de novo.';
+    if (/already registered|already exists/i.test(msg)) return 'Já existe uma conta com esse email. Toque em Entrar.';
+    if (/email not confirmed/i.test(msg)) return 'Confirme seu email pelo link que enviamos e depois toque em Entrar.';
+    if (/rate limit|too many/i.test(msg)) return 'Muitas tentativas seguidas. Espera um pouquinho e tenta de novo.';
+    if (/failed to fetch|network/i.test(msg)) return 'Sem conexão com a nuvem agora. Confira a internet ou continue sem conta.';
+    return acao === 'criar'
+      ? 'Não deu pra criar a conta agora. Confira os dados e tente de novo.'
+      : 'Não deu pra entrar agora. Confira os dados e tente de novo.';
   }
   function abrirSite() {
     document.getElementById('loginScreen').style.display = 'none';
@@ -397,41 +401,120 @@
     document.getElementById('loginSenha').value = '';
     mostrarErroLogin('');
   }
+
+  // ----- Sincronização com a nuvem (tabelas perfis/likes/favoritos/progresso) -----
+  // A tela continua lendo do cache local (rápido e funciona offline);
+  // ao logar, a nuvem desce pro cache; ao mudar algo logado, sobe pra nuvem.
+  async function carregarLikesPublicos() {
+    if (!sb) return;
+    try {
+      const { data, error } = await sb.from('likes').select('anime_id');
+      if (error || !data) return;
+      const total = {};
+      data.forEach(l => { total[l.anime_id] = (total[l.anime_id] || 0) + 1; });
+      likesNuvemTotal = total;
+      likesNuvemCarregados = true;
+      atualizarContadoresLike();
+      if (animeAtual) atualizarBotaoLike();
+    } catch (e) {}
+  }
+  async function sincronizarDaNuvem() {
+    if (!sb || !usuarioNuvem) return;
+    const uid = usuarioNuvem.id;
+    try {
+      let perfilRes = await sb.from('perfis').select('id,nome,bio,avatar_url,criado_em').eq('id', uid).maybeSingle();
+      if (perfilRes.error) {
+        perfilRes = await sb.from('perfis').select('id,nome,avatar_url,criado_em').eq('id', uid).maybeSingle();
+      }
+      const [likesRes, favsRes, progRes] = await Promise.all([
+        sb.from('likes').select('anime_id').eq('user_id', uid),
+        sb.from('favoritos').select('anime_id').eq('user_id', uid),
+        sb.from('progresso').select('anime_id,episodio,posicao_segundos,duracao_segundos,updated_at').eq('user_id', uid)
+      ]);
+      if (perfilRes.data) {
+        perfilNuvem = perfilRes.data;
+        salvarJSON(chavePerfil(), {
+          nome: perfilNuvem.nome || emailAtual().split('@')[0],
+          bio: perfilNuvem.bio || (lerJSON(chavePerfil(), {}) || {}).bio || 'Amo animes kk',
+          foto: perfilNuvem.avatar_url || '',
+          membroDesde: perfilNuvem.criado_em ? new Date(perfilNuvem.criado_em).getTime() : Date.now(),
+          seguidores: 0, seguindo: 0
+        });
+      } else {
+        // Primeiro login: cria o perfil na nuvem a partir do cache local.
+        const local = perfilAtual();
+        const novo = { id: uid, nome: local.nome, bio: local.bio, avatar_url: local.foto || '' };
+        let up = await sb.from('perfis').upsert(novo).select('id,nome,bio,avatar_url,criado_em').maybeSingle();
+        if (up.error) {
+          delete novo.bio;
+          up = await sb.from('perfis').upsert(novo).select('id,nome,avatar_url,criado_em').maybeSingle();
+        }
+        if (up.data) perfilNuvem = up.data;
+      }
+      if (likesRes.data) {
+        const meus = {};
+        likesRes.data.forEach(l => { meus[l.anime_id] = true; });
+        salvarJSON(chaveLikes(), meus);
+      }
+      if (favsRes.data) {
+        salvarJSON(chaveFavoritos(), favsRes.data.map(f => f.anime_id).filter(id => ANIME[id]));
+      }
+      if (progRes.data) {
+        const progresso = {};
+        progRes.data.forEach(pr => {
+          progresso[pr.anime_id + '_' + pr.episodio] = {
+            id: pr.anime_id, episodio: pr.episodio,
+            tempo: Number(pr.posicao_segundos) || 0, duracao: Number(pr.duracao_segundos) || 0,
+            atualizado: pr.updated_at ? new Date(pr.updated_at).getTime() : Date.now()
+          };
+        });
+        salvarJSON(chaveProgresso(), progresso);
+      }
+    } catch (e) {}
+    await carregarLikesPublicos();
+    atualizarFileiras();
+    if (animeAtual) { atualizarBotaoFavorito(); atualizarBotaoLike(); }
+  }
+  async function aoLogarNaNuvem(user) {
+    usuarioNuvem = user;
+    salvarJSON('animeflix_sessao', { email: (user.email || '').toLowerCase() });
+    abrirSite();
+    await sincronizarDaNuvem();
+  }
+
   async function entrarNaConta() {
     const campos = lerCamposLogin();
     if (!campos) return;
-    const contas = lerJSON('animeflix_contas', {});
-    const conta = contas[campos.email];
-    if (!conta) {
-      mostrarErroLogin('Essa conta ainda não existe neste aparelho. Toque em Criar conta.');
-      return;
-    }
-    if (await hashSenha(campos.senha, conta.salt) !== conta.hash) {
-      mostrarErroLogin('Senha errada. Confira e tente de novo.');
-      return;
-    }
-    salvarJSON('animeflix_sessao', { email: campos.email });
-    abrirSite();
+    if (!sb) { mostrarErroLogin('A nuvem não carregou agora. Continue sem conta ou tente de novo.'); return; }
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email: campos.email, password: campos.senha });
+      if (error) { mostrarErroLogin(traduzirErroAuth(error, 'entrar')); return; }
+      await aoLogarNaNuvem(data.user);
+    } catch (e) { mostrarErroLogin(traduzirErroAuth(e, 'entrar')); }
   }
   async function criarConta() {
     const campos = lerCamposLogin();
     if (!campos) return;
-    const contas = lerJSON('animeflix_contas', {});
-    if (contas[campos.email]) {
-      mostrarErroLogin('Já existe uma conta com esse email neste aparelho. Toque em Entrar.');
-      return;
-    }
-    const salt = novoSalt();
-    contas[campos.email] = { salt, hash: await hashSenha(campos.senha, salt), criadaEm: Date.now() };
-    salvarJSON('animeflix_contas', contas);
-    salvarJSON('animeflix_sessao', { email: campos.email });
-    abrirSite();
+    if (!sb) { mostrarErroLogin('A nuvem não carregou agora. Continue sem conta ou tente de novo.'); return; }
+    try {
+      const { data, error } = await sb.auth.signUp({ email: campos.email, password: campos.senha });
+      if (error) { mostrarErroLogin(traduzirErroAuth(error, 'criar')); return; }
+      if (data.session && data.user) { await aoLogarNaNuvem(data.user); return; }
+      // Confirmação por email ligada no Supabase: conta criada, falta confirmar.
+      mostrarErroLogin('Conta criada kk 💜 Confirme pelo link no seu email e depois toque em Entrar.');
+    } catch (e) { mostrarErroLogin(traduzirErroAuth(e, 'criar')); }
   }
   function entrarComoConvidado() {
+    usuarioNuvem = null;
+    perfilNuvem = null;
     salvarJSON('animeflix_sessao', { convidado: true });
     abrirSite();
+    carregarLikesPublicos();
   }
-  function sairDaConta() {
+  async function sairDaConta() {
+    if (sb && usuarioNuvem) { try { await sb.auth.signOut(); } catch (e) {} }
+    usuarioNuvem = null;
+    perfilNuvem = null;
     try { localStorage.removeItem('animeflix_sessao'); } catch (e) {}
     mostrarLogin();
   }
@@ -507,6 +590,10 @@
         delete p[i.chave];
         salvarJSON(chaveProgresso(), p);
         renderContinuar();
+        if (sb && usuarioNuvem) {
+          sb.from('progresso').delete().eq('user_id', usuarioNuvem.id)
+            .eq('anime_id', i.id).eq('episodio', i.episodio).then(() => {}, () => {});
+        }
       };
       btn.appendChild(remover);
       row.appendChild(btn);
@@ -528,6 +615,11 @@
     salvarJSON(chaveFavoritos(), favs);
     atualizarBotaoFavorito();
     renderFavoritos();
+    if (sb && usuarioNuvem) {
+      const id = animeAtual, uid = usuarioNuvem.id;
+      if (favs.includes(id)) sb.from('favoritos').upsert({ user_id: uid, anime_id: id }, { onConflict: 'user_id,anime_id' }).then(() => {}, () => {});
+      else sb.from('favoritos').delete().eq('user_id', uid).eq('anime_id', id).then(() => {}, () => {});
+    }
   }
   function renderFavoritos() {
     const favs = favoritos().filter(id => ANIME[id]);
@@ -538,21 +630,23 @@
   }
   function atualizarFileiras() { renderNovidades(); renderContinuar(); renderFavoritos(); atualizarContadoresLike(); }
 
-  // ===== Likes (por enquanto LOCAL, neste aparelho) =====
-  // Cada conta/convidado guarda os próprios likes; o número mostrado soma
-  // os likes de todas as contas guardadas NESTE aparelho. Pra valer pra
-  // todo mundo, depois é ligar na nuvem (ex.: Supabase/Firebase): uma
-  // tabela likes(user_id, anime_id) com chave única nos dois, e trocar
-  // contarLikes/alternarLike por chamadas ao servidor. A tela não muda.
+  // ===== Likes: nuvem (contagem pública) + convidado local =====
+  // Logado: like vai pra tabela likes(user_id, anime_id) e o número é o
+  // total público da nuvem, igual pra todo mundo. Convidado: like fica
+  // neste aparelho e soma no número que ele vê.
   function meusLikes() { return lerJSON(chaveLikes(), {}); }
   function contarLikes(id) {
+    if (likesNuvemCarregados) {
+      let total = likesNuvemTotal[id] || 0;
+      if (!usuarioNuvem && meusLikes()[id]) total++; // like de convidado, só neste aparelho
+      return total;
+    }
+    // Nuvem ainda não respondeu: soma o que houver neste aparelho.
     let total = 0;
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const chave = localStorage.key(i);
-        if (chave && chave.startsWith('animeflix_likes_')) {
-          if (lerJSON(chave, {})[id]) total++;
-        }
+        if (chave && chave.startsWith('animeflix_likes_') && lerJSON(chave, {})[id]) total++;
       }
     } catch (e) {}
     return total;
@@ -571,28 +665,41 @@
   }
   function alternarLike() {
     if (!animeAtual) return;
+    const id = animeAtual;
     const likes = meusLikes();
-    if (likes[animeAtual]) delete likes[animeAtual]; else likes[animeAtual] = true;
+    const ligando = !likes[id];
+    if (ligando) likes[id] = true; else delete likes[id];
     salvarJSON(chaveLikes(), likes);
+    if (usuarioNuvem && likesNuvemCarregados) {
+      likesNuvemTotal[id] = Math.max(0, (likesNuvemTotal[id] || 0) + (ligando ? 1 : -1));
+    }
     atualizarBotaoLike();
     atualizarContadoresLike();
+    if (sb && usuarioNuvem) {
+      const uid = usuarioNuvem.id;
+      const req = ligando
+        ? sb.from('likes').upsert({ user_id: uid, anime_id: id }, { onConflict: 'user_id,anime_id' })
+        : sb.from('likes').delete().eq('user_id', uid).eq('anime_id', id);
+      req.then(() => carregarLikesPublicos(), () => {});
+    }
   }
 
-  // ===== Perfil (por enquanto LOCAL, neste aparelho) =====
-  // Foto, nome e bio ficam no localStorage da conta atual. Com o cadastro
-  // na nuvem, o perfil passa a existir pras outras pessoas e seguidores/
-  // seguindo deixam de ser sempre 0.
+  // ===== Perfil: nuvem (tabela perfis) + convidado local =====
+  // Logado: nome, bio e foto (dataURL pequena em avatar_url) ficam na
+  // tabela perfis. Convidado: só neste aparelho. Seguidores/seguindo
+  // seguem 0 até existir a tabela de seguir.
   let fotoPerfilPendente = null;
   function perfilAtual() {
     const salvo = lerJSON(chavePerfil(), null);
     if (salvo) return salvo;
     const email = emailAtual();
-    const conta = email ? lerJSON('animeflix_contas', {})[email] : null;
     const perfil = {
       nome: email ? email.split('@')[0] : 'Convidado',
       bio: 'Amo animes kk',
       foto: '',
-      membroDesde: (conta && conta.criadaEm) || Date.now(),
+      membroDesde: (perfilNuvem && perfilNuvem.criado_em)
+        ? new Date(perfilNuvem.criado_em).getTime()
+        : (usuarioNuvem && usuarioNuvem.created_at ? new Date(usuarioNuvem.created_at).getTime() : Date.now()),
       seguidores: 0,
       seguindo: 0
     };
@@ -697,6 +804,18 @@
     if (fotoPerfilPendente) perfil.foto = fotoPerfilPendente;
     salvarJSON(chavePerfil(), perfil);
     fotoPerfilPendente = null;
+    if (sb && usuarioNuvem) {
+      const dadosPerfil = { id: usuarioNuvem.id, nome: perfil.nome, bio: perfil.bio, avatar_url: perfil.foto || '' };
+      sb.from('perfis').upsert(dadosPerfil).select('id,nome,bio,avatar_url,criado_em').maybeSingle()
+        .then(async ({ data, error }) => {
+          if (error) {
+            delete dadosPerfil.bio;
+            const retry = await sb.from('perfis').upsert(dadosPerfil).select('id,nome,avatar_url,criado_em').maybeSingle();
+            data = retry.data;
+          }
+          if (data) { perfilNuvem = data; renderPerfil(); }
+        }, () => {});
+    }
     alternarEdicaoPerfil(false);
     renderPerfil();
   });
@@ -715,7 +834,22 @@
     document.getElementById('rowMeus').appendChild(criarCard(id));
     document.getElementById('rowTodos').appendChild(criarCard(id));
   });
-  if (sessaoAtual()) abrirSite(); else mostrarLogin();
+  // Abertura: sessão da nuvem (Supabase guarda o login), senão convidado
+  // salvo neste aparelho, senão tela de login.
+  (async function iniciarSessao() {
+    if (sb) {
+      try {
+        const { data } = await sb.auth.getSession();
+        if (data && data.session && data.session.user) {
+          await aoLogarNaNuvem(data.session.user);
+          return;
+        }
+      } catch (e) {}
+    }
+    const sessao = sessaoAtual();
+    if (sessao && sessao.convidado) { abrirSite(); carregarLikesPublicos(); }
+    else mostrarLogin();
+  })();
 
   function abrirDetalhes(id) {
     animeAtual = id;
@@ -811,6 +945,13 @@
       tempo: video.currentTime, duracao: video.duration, atualizado: Date.now()
     };
     salvarJSON(chaveProgresso(), progresso);
+    if (sb && usuarioNuvem) {
+      sb.from('progresso').upsert({
+        user_id: usuarioNuvem.id, anime_id: animeAtual, episodio: episodioAtual,
+        posicao_segundos: video.currentTime, duracao_segundos: video.duration,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,anime_id,episodio' }).then(() => {}, () => {});
+    }
   }
   const playerVideoEl = document.getElementById('playerVideo');
   playerVideoEl.addEventListener('timeupdate', () => {
@@ -822,6 +963,10 @@
     delete progresso[animeAtual + '_' + episodioAtual];
     salvarJSON(chaveProgresso(), progresso);
     renderContinuar();
+    if (sb && usuarioNuvem) {
+      sb.from('progresso').delete().eq('user_id', usuarioNuvem.id)
+        .eq('anime_id', animeAtual).eq('episodio', episodioAtual).then(() => {}, () => {});
+    }
   });
 
   function voltarDoPlayer() {
