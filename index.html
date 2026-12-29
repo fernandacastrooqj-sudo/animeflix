@@ -99,7 +99,6 @@
     .like-btn { background:rgba(255,255,255,0.15); color:#fff; border:1px solid #555; padding:14px 30px; border-radius:12px; font-size:1.05rem; font-weight:600; cursor:pointer; font-family:inherit; margin:20px 10px 0 0; transition:0.3s; }
     .like-btn.ativo { background:#e50914; border-color:#e50914; }
     .like-btn .like-numero { font-weight:700; }
-    .card-likes { font-size:0.85rem; color:#ffb3b8; padding:0 4px 8px; }
     .perfil-btn { background:rgba(0,0,0,0.55); color:#fff; border:1px solid rgba(255,255,255,0.45); border-radius:50px; padding:9px 16px; font-family:inherit; font-weight:600; cursor:pointer; white-space:nowrap; }
     .perfil-btn:hover { background:#e50914; border-color:#e50914; }
 
@@ -1163,9 +1162,6 @@
       ' Like <span class="like-numero" id="likeNumero">' + contarLikes(animeAtual) + '</span>';
   }
   function atualizarContadoresLike() {
-    document.querySelectorAll('.card-likes').forEach(el => {
-      el.innerHTML = '<i class="fas fa-heart"></i> ' + contarLikes(el.dataset.id);
-    });
   }
   function alternarLike() {
     if (!animeAtual) return;
@@ -1594,8 +1590,7 @@
     const btn = document.createElement('button');
     btn.className = 'anime-card';
     btn.dataset.name = (a.titulo + ' ' + a.desc).toLowerCase();
-    btn.innerHTML = '<img src="' + a.thumb + '" alt="Capa de ' + a.titulo + '"><div class="anime-card-title">' + a.titulo + '</div>' +
-      '<div class="card-likes" data-id="' + id + '"><i class="fas fa-heart"></i> ' + contarLikes(id) + '</div>';
+    btn.innerHTML = '<img src="' + a.thumb + '" alt="Capa de ' + a.titulo + '"><div class="anime-card-title">' + a.titulo + '</div>';
     btn.onclick = () => abrirDetalhes(id);
     return btn;
   }
