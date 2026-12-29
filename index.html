@@ -149,6 +149,38 @@
     .pessoa-voce { background:#e50914; border-radius:50px; padding:5px 12px; font-size:0.8rem; font-weight:700; flex-shrink:0; }
     .pessoas-estado { color:#bbb; text-align:center; padding:36px 10px; font-size:1.05rem; }
     @media (max-width:560px) { .perfil-seguir-btn { margin-left:0; } .pessoa-foto, .pessoa-foto-vazia { width:58px; height:58px; } }
+
+    /* Configurações (dentro do meu perfil) */
+    #settingsScreen { display:none; flex-direction:column; min-height:100dvh; background:linear-gradient(180deg,#1a1512 0%,#000 55%); }
+    .config-cabeca { padding:8px 6% 4px; max-width:760px; width:100%; margin:0 auto; }
+    .config-titulo { font-size:clamp(1.9rem,7vw,2.6rem); font-weight:700; }
+    .config-lista { display:flex; flex-direction:column; padding:24px 6% 50px; max-width:760px; width:100%; margin:0 auto; }
+    .config-item { display:flex; align-items:center; gap:20px; width:100%; text-align:left; background:none; border:none; border-bottom:1px solid #262626; color:#fff; font-family:inherit; padding:22px 4px; cursor:pointer; }
+    .config-item > i { font-size:1.45rem; width:34px; text-align:center; flex-shrink:0; }
+    .config-item-texto { flex:1; min-width:0; }
+    .config-item-titulo { font-size:1.2rem; font-weight:600; }
+    .config-item-sub { color:#aaa; font-size:0.98rem; margin-top:3px; line-height:1.4; }
+    .config-badge { background:#e50914; color:#fff; border-radius:50px; min-width:28px; height:28px; padding:0 8px; display:none; align-items:center; justify-content:center; font-size:0.85rem; font-weight:700; flex-shrink:0; }
+    .config-painel { display:none; padding:8px 4px 26px 58px; border-bottom:1px solid #262626; }
+    .config-painel.aberto { display:block; }
+    .notificacao-item { display:flex; gap:14px; align-items:flex-start; width:100%; text-align:left; background:rgba(255,255,255,0.07); border:1px solid #333; border-radius:16px; color:#fff; font-family:inherit; padding:16px; margin-top:12px; cursor:pointer; }
+    .notificacao-item > i { color:#ff4d55; font-size:1.2rem; margin-top:2px; }
+    .notificacao-item.vista { opacity:0.62; }
+    .notificacao-texto { font-size:1rem; line-height:1.45; }
+    .notificacao-data { color:#999; font-size:0.85rem; margin-top:4px; }
+    .config-estado { color:#bbb; padding:18px 0 4px; line-height:1.5; }
+    .config-marcar-vistas { background:rgba(255,255,255,0.15); color:#fff; border:1px solid #555; border-radius:50px; padding:12px 24px; font-family:inherit; font-weight:600; cursor:pointer; margin-top:16px; }
+    .sobre-texto { color:#ddd; font-size:1.05rem; line-height:1.65; padding-top:14px; white-space:pre-wrap; }
+    .config-item.excluir .config-item-titulo, .config-item.excluir > i { color:#ff4d55; }
+    .excluir-aviso { color:#ddd; line-height:1.55; padding-top:14px; }
+    .excluir-aviso strong { color:#ff8f96; }
+    .excluir-campo { width:100%; background:#222; border:1px solid #555; color:#fff; border-radius:10px; padding:15px 16px; font-size:1rem; font-family:inherit; outline:none; margin-top:16px; text-transform:uppercase; }
+    .excluir-campo:focus { border-color:#e50914; box-shadow:0 0 0 3px rgba(229,9,20,0.25); }
+    .excluir-erro { display:none; color:#ffb3b8; margin-top:14px; line-height:1.45; }
+    .excluir-confirmar-btn { background:#e50914; color:#fff; border:none; border-radius:12px; padding:15px 30px; font-size:1rem; font-weight:700; cursor:pointer; font-family:inherit; margin:18px 10px 0 0; }
+    .excluir-confirmar-btn:disabled { opacity:0.45; cursor:default; }
+    .excluir-cancelar-btn { background:transparent; color:#fff; border:1px solid #555; border-radius:12px; padding:14px 28px; font-size:1rem; font-weight:600; cursor:pointer; font-family:inherit; margin-top:18px; }
+    @media (max-width:560px) { .config-painel { padding-left:4px; } .config-item { gap:14px; } }
   </style>
 </head>
 <body>
@@ -251,7 +283,10 @@
 <div id="profileScreen">
   <div class="perfil-topo">
     <button class="perfil-icone-btn" type="button" onclick="fecharPerfil()" aria-label="Voltar"><i class="fas fa-arrow-left"></i></button>
-    <button class="perfil-icone-btn" type="button" onclick="compartilharPerfil()" aria-label="Compartilhar perfil"><i class="fas fa-share-alt"></i></button>
+    <div style="display:flex; gap:10px;">
+      <button class="perfil-icone-btn" type="button" id="perfilConfigBtn" onclick="abrirConfiguracoes()" aria-label="Configurações"><i class="fas fa-gear"></i></button>
+      <button class="perfil-icone-btn" type="button" onclick="compartilharPerfil()" aria-label="Compartilhar perfil"><i class="fas fa-share-alt"></i></button>
+    </div>
   </div>
   <div class="perfil-cabeca">
     <img class="perfil-foto" id="perfilFoto" alt="Foto do perfil" style="display:none;">
@@ -298,6 +333,59 @@
     <div class="row-container" id="perfilFavoritos"></div>
   </div>
   <p class="perfil-aviso" id="perfilAviso">Com conta, seu perfil fica guardado na nuvem e outras pessoas podem ver e seguir você. Como convidado, ele fica só neste aparelho.</p>
+</div>
+
+<div id="settingsScreen">
+  <div class="perfil-topo">
+    <button class="perfil-icone-btn" type="button" onclick="fecharConfiguracoes()" aria-label="Voltar para o perfil"><i class="fas fa-arrow-left"></i></button>
+  </div>
+  <div class="config-cabeca">
+    <div class="config-titulo">Configurações</div>
+  </div>
+  <div class="config-lista">
+    <button class="config-item" type="button" onclick="alternarPainelConfig('notificacoes')" aria-expanded="false" id="configNotificacoesBtn">
+      <i class="fas fa-bell"></i>
+      <span class="config-item-texto">
+        <span class="config-item-titulo">Notificações</span>
+        <span class="config-item-sub" style="display:block;">Avisos de novos episódios e de quem começou a seguir você</span>
+      </span>
+      <span class="config-badge" id="notificacoesBadge">0</span>
+    </button>
+    <div class="config-painel" id="painelNotificacoes">
+      <div id="notificacoesLista"><p class="config-estado">Carregando notificações...</p></div>
+      <button class="config-marcar-vistas" type="button" id="marcarVistasBtn" onclick="marcarTodasNotificacoesVistas()" style="display:none;">Marcar todas como vistas</button>
+    </div>
+
+    <button class="config-item" type="button" onclick="alternarPainelConfig('sobre')" aria-expanded="false" id="configSobreBtn">
+      <i class="fas fa-circle-info"></i>
+      <span class="config-item-texto">
+        <span class="config-item-titulo">Sobre o AnimeFlix TV</span>
+      </span>
+    </button>
+    <div class="config-painel" id="painelSobre">
+      <!-- Placeholder: trocar pelo texto/arquivo que o Matheus mandar, sem mudar as palavras dele. -->
+      <p class="sobre-texto" id="sobreAnimeflixTexto">Em breve kk 💜</p>
+    </div>
+
+    <div id="configExcluirWrap" style="display:none;">
+      <button class="config-item excluir" type="button" onclick="alternarPainelConfig('excluir')" aria-expanded="false" id="configExcluirBtn">
+        <i class="fas fa-trash"></i>
+        <span class="config-item-texto">
+          <span class="config-item-titulo">Excluir conta</span>
+          <span class="config-item-sub" style="display:block;">Exclua sua conta permanentemente.</span>
+        </span>
+      </button>
+      <div class="config-painel" id="painelExcluir">
+        <p class="excluir-aviso">Isso apaga <strong>para sempre</strong> sua conta, perfil, seguidores, seguindo, favoritos, likes e progresso. Não tem como desfazer.<br><br>Pra confirmar, escreva <strong>EXCLUIR</strong> aqui embaixo:</p>
+        <input class="excluir-campo" id="excluirConfirmacao" type="text" placeholder="EXCLUIR" autocomplete="off" aria-label="Escreva EXCLUIR para confirmar">
+        <p class="excluir-erro" id="excluirErro" role="alert"></p>
+        <div>
+          <button class="excluir-confirmar-btn" type="button" id="excluirContaBtn" onclick="excluirMinhaConta()" disabled>Excluir minha conta</button>
+          <button class="excluir-cancelar-btn" type="button" onclick="alternarPainelConfig('excluir', false)">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div id="peopleScreen">
@@ -443,6 +531,7 @@
     document.getElementById('playerScreen').style.display = 'none';
     document.getElementById('profileScreen').style.display = 'none';
     document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('settingsScreen').style.display = 'none';
     document.getElementById('mainScreen').style.display = 'block';
     const email = emailAtual();
     document.getElementById('usuarioAtual').textContent = email || 'Convidado';
@@ -456,6 +545,7 @@
     document.getElementById('playerScreen').style.display = 'none';
     document.getElementById('profileScreen').style.display = 'none';
     document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('settingsScreen').style.display = 'none';
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('loginSenha').value = '';
     mostrarErroLogin('');
@@ -497,7 +587,7 @@
   async function carregarSeguidores() {
     if (!sb) return;
     try {
-      const { data, error } = await sb.from('seguidores').select('seguidor_id,seguido_id');
+      const { data, error } = await sb.from('seguidores').select('seguidor_id,seguido_id,criado_em');
       if (error || !data) return;
       seguidoresRelacoes = data;
       seguidoresCarregados = true;
@@ -634,6 +724,7 @@
   }
   function fecharPessoas() {
     document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('settingsScreen').style.display = 'none';
     document.getElementById('mainScreen').style.display = 'block';
     atualizarFileiras();
     window.scrollTo(0, 0);
@@ -655,6 +746,7 @@
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'none';
     document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('settingsScreen').style.display = 'none';
     document.getElementById('profileScreen').style.display = 'flex';
     alternarEdicaoPerfil(false);
     renderPerfil();
@@ -1029,6 +1121,7 @@
     document.getElementById('perfilSeguindo').textContent = contagens.seguindo;
     document.getElementById('perfilMembroDesde').textContent = perfil.membroDesde
       ? new Date(perfil.membroDesde).toLocaleDateString('pt-BR') : '';
+    document.getElementById('perfilConfigBtn').style.display = outraPessoa ? 'none' : 'block';
     const editando = document.getElementById('perfilEdicao').style.display === 'block';
     document.getElementById('perfilEditarBtn').style.display =
       (!outraPessoa && !editando) ? 'block' : 'none';
@@ -1062,6 +1155,7 @@
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'none';
     document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('settingsScreen').style.display = 'none';
     document.getElementById('profileScreen').style.display = 'flex';
     document.getElementById('perfilSeguirErro').style.display = 'none';
     alternarEdicaoPerfil(false);
@@ -1078,6 +1172,7 @@
       renderPessoas();
     } else {
       document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('settingsScreen').style.display = 'none';
       document.getElementById('mainScreen').style.display = 'block';
       atualizarFileiras();
     }
@@ -1158,6 +1253,187 @@
     renderPerfil();
   });
 
+  // ===== Configurações: notificações, sobre e excluir conta =====
+  // Notificações são dentro do site (sem push): novidades da lista
+  // NOVIDADES + quem começou a seguir você (tabelas seguidores/perfis).
+  // O "visto" fica só neste aparelho, separado por conta/convidado.
+  function chaveNotificacoesVistas() {
+    return 'animeflix_notificacoes_vistas_' + (emailAtual() || 'convidado');
+  }
+  function notificacoesVistas() { return lerJSON(chaveNotificacoesVistas(), []); }
+  function marcarNotificacaoVista(id) {
+    const vistas = notificacoesVistas();
+    if (!vistas.includes(id)) { vistas.push(id); salvarJSON(chaveNotificacoesVistas(), vistas); }
+    atualizarBadgeNotificacoes();
+  }
+  function dataNovidade(data) {
+    const partes = String(data || '').split('/');
+    if (partes.length !== 3) return 0;
+    return new Date(Number(partes[2]), Number(partes[1]) - 1, Number(partes[0])).getTime() || 0;
+  }
+  function construirNotificacoes() {
+    const vistas = notificacoesVistas();
+    const lista = NOVIDADES.map(n => {
+      const id = 'novidade:' + n.id + ':' + n.episodio + ':' + n.data;
+      return {
+        id, tipo: 'novidade', icone: 'fas fa-clapperboard', texto: n.texto,
+        dataTexto: n.data, quando: dataNovidade(n.data),
+        vista: vistas.includes(id), animeId: n.id, episodio: n.episodio
+      };
+    });
+    if (usuarioNuvem) {
+      seguidoresRelacoes
+        .filter(r => r.seguido_id === usuarioNuvem.id)
+        .forEach(r => {
+          const pessoa = perfisPublicos.find(p => p.id === r.seguidor_id);
+          const nome = (pessoa && pessoa.nome) || 'Alguém';
+          const id = 'seguidor:' + r.seguidor_id + ':' + (r.criado_em || '');
+          lista.push({
+            id, tipo: 'seguidor', icone: 'fas fa-user-plus',
+            texto: nome + ' começou a seguir você kk 💜',
+            dataTexto: r.criado_em ? new Date(r.criado_em).toLocaleDateString('pt-BR') : '',
+            quando: r.criado_em ? new Date(r.criado_em).getTime() : 0,
+            vista: vistas.includes(id), pessoaId: r.seguidor_id
+          });
+        });
+    }
+    return lista.sort((a, b) => b.quando - a.quando);
+  }
+  function atualizarBadgeNotificacoes() {
+    const badge = document.getElementById('notificacoesBadge');
+    if (!badge) return;
+    const novas = construirNotificacoes().filter(n => !n.vista).length;
+    badge.textContent = novas;
+    badge.style.display = novas ? 'flex' : 'none';
+  }
+  function renderNotificacoes() {
+    const caixa = document.getElementById('notificacoesLista');
+    const lista = construirNotificacoes();
+    caixa.innerHTML = '';
+    if (!lista.length) {
+      const p = document.createElement('p');
+      p.className = 'config-estado';
+      p.textContent = 'Nenhuma notificação por enquanto kk 💜';
+      caixa.appendChild(p);
+    }
+    lista.forEach(n => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'notificacao-item' + (n.vista ? ' vista' : '');
+      const icone = document.createElement('i');
+      icone.className = n.icone;
+      const textoWrap = document.createElement('span');
+      const texto = document.createElement('span');
+      texto.className = 'notificacao-texto';
+      texto.textContent = n.texto + (n.vista ? '' : ' · novo');
+      textoWrap.appendChild(texto);
+      if (n.dataTexto) {
+        const data = document.createElement('span');
+        data.className = 'notificacao-data';
+        data.style.display = 'block';
+        data.textContent = n.dataTexto;
+        textoWrap.appendChild(data);
+      }
+      btn.appendChild(icone);
+      btn.appendChild(textoWrap);
+      btn.onclick = () => {
+        marcarNotificacaoVista(n.id);
+        if (n.tipo === 'seguidor' && n.pessoaId) abrirPerfilPessoa(n.pessoaId);
+        else if (n.tipo === 'novidade' && ANIME[n.animeId] && (ANIME[n.animeId].episodios || [])[n.episodio]) {
+          tocarEpisodio(n.animeId, n.episodio);
+        } else if (n.tipo === 'novidade') abrirDetalhes(n.animeId);
+        else renderNotificacoes();
+      };
+      caixa.appendChild(btn);
+    });
+    document.getElementById('marcarVistasBtn').style.display =
+      lista.some(n => !n.vista) ? 'inline-block' : 'none';
+    atualizarBadgeNotificacoes();
+  }
+  function marcarTodasNotificacoesVistas() {
+    salvarJSON(chaveNotificacoesVistas(), construirNotificacoes().map(n => n.id));
+    renderNotificacoes();
+  }
+  function alternarPainelConfig(nome, forcar) {
+    const painel = document.getElementById('painel' + nome.charAt(0).toUpperCase() + nome.slice(1));
+    const btn = document.getElementById('config' + nome.charAt(0).toUpperCase() + nome.slice(1) + 'Btn');
+    if (!painel) return;
+    const abrir = typeof forcar === 'boolean' ? forcar : !painel.classList.contains('aberto');
+    painel.classList.toggle('aberto', abrir);
+    if (btn) btn.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    if (nome === 'excluir' && !abrir) {
+      document.getElementById('excluirConfirmacao').value = '';
+      document.getElementById('excluirContaBtn').disabled = true;
+      document.getElementById('excluirErro').style.display = 'none';
+    }
+  }
+  async function abrirConfiguracoes() {
+    if (perfilExibido) return; // configurações só no meu perfil
+    document.getElementById('mainScreen').style.display = 'none';
+    document.getElementById('detailsScreen').style.display = 'none';
+    document.getElementById('playerScreen').style.display = 'none';
+    document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('profileScreen').style.display = 'none';
+    document.getElementById('settingsScreen').style.display = 'flex';
+    // Convidado não tem conta pra excluir: a opção nem aparece.
+    document.getElementById('configExcluirWrap').style.display = usuarioNuvem ? 'block' : 'none';
+    alternarPainelConfig('excluir', false);
+    renderNotificacoes();
+    window.scrollTo(0, 0);
+    // Busca nomes de quem segue + relações atuais pra notificação ficar certa.
+    if (usuarioNuvem) { await carregarPessoas(); }
+    else { await carregarSeguidores(); }
+    if (document.getElementById('settingsScreen').style.display !== 'none') renderNotificacoes();
+  }
+  function fecharConfiguracoes() {
+    document.getElementById('settingsScreen').style.display = 'none';
+    perfilExibido = null;
+    origemPerfil = 'main';
+    document.getElementById('profileScreen').style.display = 'flex';
+    renderPerfil();
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('excluirConfirmacao').addEventListener('input', function () {
+    document.getElementById('excluirContaBtn').disabled = this.value.trim() !== 'EXCLUIR';
+  });
+  async function excluirMinhaConta() {
+    const erro = document.getElementById('excluirErro');
+    const btn = document.getElementById('excluirContaBtn');
+    erro.style.display = 'none';
+    if (!sb || !usuarioNuvem) return; // convidado não exclui conta
+    if (document.getElementById('excluirConfirmacao').value.trim() !== 'EXCLUIR') return;
+    btn.disabled = true;
+    btn.textContent = 'Excluindo...';
+    try {
+      // A função excluir_minha_conta no Supabase apaga o usuário logado;
+      // perfil/seguidores/favoritos/likes/progresso caem junto (cascade).
+      const { error } = await sb.rpc('excluir_minha_conta');
+      if (error) throw error;
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'Excluir minha conta';
+      erro.textContent = 'Não deu pra excluir agora. Confira a internet e tente de novo. Sua conta continua aí.';
+      erro.style.display = 'block';
+      return;
+    }
+    const email = emailAtual();
+    try { await sb.auth.signOut(); } catch (e) {}
+    usuarioNuvem = null;
+    perfilNuvem = null;
+    perfilExibido = null;
+    try {
+      localStorage.removeItem('animeflix_sessao');
+      if (email) {
+        ['animeflix_progresso_', 'animeflix_favoritos_', 'animeflix_likes_',
+         'animeflix_perfil_', 'animeflix_notificacoes_vistas_']
+          .forEach(prefixo => localStorage.removeItem(prefixo + email));
+      }
+    } catch (e) {}
+    document.getElementById('settingsScreen').style.display = 'none';
+    mostrarLogin();
+    mostrarErroLogin('Sua conta foi excluída. Obrigado por ter passado por aqui kk 💜');
+  }
+
   function criarCard(id) {
     const a = ANIME[id];
     const btn = document.createElement('button');
@@ -1195,6 +1471,7 @@
     document.getElementById('mainScreen').style.display = 'none';
     document.getElementById('profileScreen').style.display = 'none';
     document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('settingsScreen').style.display = 'none';
     document.getElementById('detailsScreen').style.display = 'flex';
     window.scrollTo(0, 0);
     const cover = document.getElementById('detailsCover');
@@ -1260,6 +1537,7 @@
     document.getElementById('mainScreen').style.display = 'none';
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('settingsScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'flex';
     window.scrollTo(0, 0);
     document.getElementById('playerTitle').textContent = a.titulo + ' - ' + ep.titulo;
