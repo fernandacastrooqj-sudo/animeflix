@@ -9,10 +9,12 @@
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
     body { background:#000; color:#fff; font-family:'Poppins', sans-serif; overflow-x:hidden; min-height:100vh; }
-    .search-container { position:absolute; top:20px; right:20px; z-index:100; }
-    .search-bar { width:40px; height:40px; border-radius:50px; background:rgba(255,255,255,0.15); border:none; color:#fff; font-size:1rem; padding:0 50px 0 45px; transition:all 0.4s ease; outline:none; cursor:pointer; }
-    .search-bar:focus, .search-bar.active { width:min(250px,70vw); border-radius:25px; background:#222; padding:0 20px 0 45px; cursor:text; }
-    .search-icon { position:absolute; top:50%; left:15px; transform:translateY(-50%); color:#aaa; font-size:1.2rem; pointer-events:none; }
+    .procura-wrap { position:relative; max-width:760px; width:100%; margin:26px auto 0; padding:0 5%; }
+    .search-bar { width:100%; height:54px; border-radius:50px; background:rgba(255,255,255,0.12); border:1px solid #444; color:#fff; font-size:1.05rem; font-family:inherit; padding:0 52px 0 54px; outline:none; transition:0.25s; }
+    .search-bar:focus { background:#222; border-color:#e50914; box-shadow:0 0 0 3px rgba(229,9,20,0.25); }
+    .search-bar::placeholder { color:#aaa; }
+    .search-icon { position:absolute; top:50%; left:calc(5% + 20px); transform:translateY(-50%); color:#aaa; font-size:1.2rem; pointer-events:none; }
+    .procura-limpar { position:absolute; top:50%; right:calc(5% + 9px); transform:translateY(-50%); width:38px; height:38px; border-radius:50%; border:none; background:rgba(255,255,255,0.15); color:#fff; font-size:1rem; cursor:pointer; display:none; align-items:center; justify-content:center; }
     .hero { height:65vh; min-height:450px; background:linear-gradient(to top, rgba(0,0,0,0.88), rgba(0,0,0,0.25)), url('magic.jpg') center 20%/cover; display:flex; align-items:flex-end; padding:30px 20px; position:relative; }
     .hero h1 { font-size:clamp(2.2rem,8vw,3.2rem); font-weight:700; text-shadow:3px 3px 15px #000; margin-bottom:12px; line-height:1.1; }
     .hero p { font-size:1.1rem; max-width:640px; margin-bottom:25px; opacity:0.95; text-shadow:2px 2px 8px #000; }
@@ -180,11 +182,6 @@
     <button class="perfil-btn" type="button" onclick="abrirPerfil()"><i class="fas fa-user"></i> Perfil</button>
     <button class="sair-btn" type="button" id="sairBtn" onclick="sairDaConta()">Sair</button>
   </div>
-  <div class="search-container">
-    <input type="text" id="searchInput" class="search-bar" placeholder="Buscar anime..." aria-label="Buscar anime">
-    <i class="fas fa-search search-icon"></i>
-  </div>
-
   <div class="hero">
     <div>
       <h1>Magic Mess Academy</h1>
@@ -192,6 +189,12 @@
       <button class="play-btn" onclick="tocarEpisodio('magic', 0)"><i class="fas fa-play"></i> Assistir Episódio 1</button>
       <button class="info-btn" onclick="abrirDetalhes('magic')"><i class="fas fa-info-circle"></i> Mais informações</button>
     </div>
+  </div>
+
+  <div class="procura-wrap">
+    <input type="search" id="searchInput" class="search-bar" placeholder="Procurar desenho..." aria-label="Procurar desenho" autocomplete="off">
+    <i class="fas fa-search search-icon"></i>
+    <button class="procura-limpar" id="procuraLimpar" type="button" aria-label="Limpar procura"><i class="fas fa-times"></i></button>
   </div>
 
   <div class="row" id="rowNovidadesWrap">
@@ -218,7 +221,7 @@
     <div class="row-title">Todos os Animes</div>
     <div class="row-container" id="rowTodos"></div>
   </div>
-  <p class="sem-resultado" id="semResultado">Nenhum anime encontrado com esse nome.</p>
+  <p class="sem-resultado" id="semResultado">Nenhum desenho encontrado com esse nome kk 💜 Confere a escrita ou limpa a procura pra ver todos.</p>
 
   <div class="footer">© 2026 todos os direitos reservados Ana Alice</div>
 </div>
@@ -917,7 +920,7 @@
     favs.forEach(id => row.appendChild(criarCard(id)));
     document.getElementById('rowFavoritosWrap').style.display = favs.length ? 'block' : 'none';
   }
-  function atualizarFileiras() { renderNovidades(); renderContinuar(); renderFavoritos(); atualizarContadoresLike(); }
+  function atualizarFileiras() { renderNovidades(); renderContinuar(); renderFavoritos(); atualizarContadoresLike(); filtrarCatalogo(); }
 
   // ===== Likes: nuvem (contagem pública) + convidado local =====
   // Logado: like vai pra tabela likes(user_id, anime_id) e o número é o
@@ -1324,18 +1327,24 @@
   }
 
   const searchInput = document.getElementById('searchInput');
-  searchInput.addEventListener('input', function() {
-    const term = this.value.toLowerCase().trim();
+  const procuraLimpar = document.getElementById('procuraLimpar');
+  function filtrarCatalogo() {
+    const term = normalizarTexto(searchInput.value);
     let achou = false;
     document.querySelectorAll('.anime-card').forEach(card => {
-      const mostrar = (card.dataset.name || '').includes(term);
+      const mostrar = !term || normalizarTexto(card.dataset.name || '').includes(term);
       card.classList.toggle('hidden', !mostrar);
       if (mostrar) achou = true;
     });
     document.getElementById('semResultado').style.display = achou ? 'none' : 'block';
+    if (procuraLimpar) procuraLimpar.style.display = searchInput.value ? 'flex' : 'none';
+  }
+  searchInput.addEventListener('input', filtrarCatalogo);
+  if (procuraLimpar) procuraLimpar.addEventListener('click', function() {
+    searchInput.value = '';
+    filtrarCatalogo();
+    searchInput.focus();
   });
-  searchInput.addEventListener('focus', function() { this.classList.add('active'); });
-  searchInput.addEventListener('blur', function() { if (!this.value) this.classList.remove('active'); });
 </script>
 </body>
 </html>
