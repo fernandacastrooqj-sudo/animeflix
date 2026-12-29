@@ -14,7 +14,7 @@ window.DESENHOS.armadilha = {
   thumb: "armadilha.webp",
 
   // Sinopse: troque o texto entre aspas
-  desc: "Quando o desejo vira armadilha, cada escolha aproxima... e complica. Temporada 1.",
+  desc: "A Academia Imperial de Magia de Alzano está localizada no sul do Império Alzano, um dos maiores reinos mágicos, e é considerada uma das academias mais prestigiadas do mundo, onde estudantes podem aprender as formas mais elevadas de magia. Todos que desejam aprender magia sonham em estudar nessa academia, e tanto seus estudantes quanto seus professores têm orgulho de integrar sua história de 400...",
 
   // Episódios: por enquanto nenhum, o site mostra "Episódios em breve"
   episodios: []
