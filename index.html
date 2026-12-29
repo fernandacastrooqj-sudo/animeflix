@@ -47,6 +47,15 @@
     #playerVideo { width:100%; flex:1; max-height:calc(100dvh - 90px); background:#000; }
     .footer { text-align:center; padding:50px 15px 40px; color:#666; font-size:1rem; }
     .sem-resultado { display:none; padding:0 5% 30px; color:#aaa; }
+    .progresso { height:5px; background:rgba(255,255,255,0.25); border-radius:3px; margin:0 4px; overflow:hidden; }
+    .progresso-barra { height:100%; background:#e50914; border-radius:3px; }
+    .card-info { font-size:0.8rem; color:#ccc; padding:2px 4px 8px; line-height:1.3; }
+    .remover-btn { position:absolute; top:6px; right:6px; width:28px; height:28px; border:none; border-radius:50%; background:rgba(0,0,0,0.7); color:#fff; font-size:1rem; cursor:pointer; z-index:5; line-height:1; }
+    .fav-btn { background:rgba(255,255,255,0.15); color:#fff; border:1px solid #555; padding:14px 30px; border-radius:12px; font-size:1.05rem; font-weight:600; cursor:pointer; font-family:inherit; margin-top:20px; transition:0.3s; }
+    .fav-btn.ativo { background:#e50914; border-color:#e50914; }
+    .novidade-card { min-width:260px; max-width:300px; }
+    .novidade-card img { height:150px; }
+    .novidade-tag { position:absolute; top:8px; left:8px; background:#e50914; color:#fff; font-size:0.75rem; font-weight:700; padding:4px 10px; border-radius:6px; z-index:5; }
   </style>
 </head>
 <body>
@@ -64,6 +73,21 @@
       <button class="play-btn" onclick="tocarEpisodio('magic', 0)"><i class="fas fa-play"></i> Assistir Episódio 1</button>
       <button class="info-btn" onclick="abrirDetalhes('magic')"><i class="fas fa-info-circle"></i> Mais informações</button>
     </div>
+  </div>
+
+  <div class="row" id="rowNovidadesWrap">
+    <div class="row-title">Novidades</div>
+    <div class="row-container" id="rowNovidades"></div>
+  </div>
+
+  <div class="row" id="rowContinuarWrap" style="display:none;">
+    <div class="row-title">Continuar assistindo</div>
+    <div class="row-container" id="rowContinuar"></div>
+  </div>
+
+  <div class="row" id="rowFavoritosWrap" style="display:none;">
+    <div class="row-title">Favoritos</div>
+    <div class="row-container" id="rowFavoritos"></div>
   </div>
 
   <div class="row">
@@ -88,6 +112,7 @@
       <p id="detailsDesc"></p>
       <div class="episodes" id="episodesList"></div>
       <p class="em-breve" id="emBreve" style="display:none;">Episódios em breve.</p>
+      <button class="fav-btn" id="favBtn" onclick="alternarFavorito()"><i class="far fa-heart"></i> Favoritar</button>
       <button class="back-to-animes-btn" onclick="voltarParaAnimes()"><i class="fas fa-arrow-left"></i> Voltar para Animes</button>
     </div>
   </div>
@@ -133,6 +158,108 @@
   };
 
   let animeAtual = '';
+  let episodioAtual = -1;
+  let ultimoSalvamento = 0;
+
+  // Novidades: lista manual. Pra avisar episódio novo, adicione um item aqui
+  // (id da série, índice do episódio começando em 0, texto e data).
+  const NOVIDADES = [
+    { id: 'magic', episodio: 1, texto: 'Novo episódio: Magic Mess Academy - Episódio 2 já está no ar!', data: '29/12/2026' },
+    { id: 'magic', episodio: 0, texto: 'Magic Mess Academy estreou no AnimeFlix TV com o Episódio 1.', data: '28/12/2026' }
+  ];
+
+  function lerJSON(chave, padrao) {
+    try { return JSON.parse(localStorage.getItem(chave)) || padrao; } catch (e) { return padrao; }
+  }
+  function salvarJSON(chave, valor) {
+    try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) {}
+  }
+  function formatarTempo(seg) {
+    seg = Math.max(0, Math.floor(seg || 0));
+    const m = Math.floor(seg / 60), s = seg % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  function renderNovidades() {
+    const row = document.getElementById('rowNovidades');
+    row.innerHTML = '';
+    NOVIDADES.forEach(n => {
+      const a = ANIME[n.id];
+      if (!a) return;
+      const ep = (a.episodios || [])[n.episodio];
+      const btn = document.createElement('button');
+      btn.className = 'anime-card novidade-card';
+      btn.dataset.name = (a.titulo + ' novidades novo episodio').toLowerCase();
+      btn.innerHTML = '<span class="novidade-tag">NOVO</span><img src="' + a.thumb + '" alt="Capa de ' + a.titulo + '">' +
+        '<div class="anime-card-title">' + n.texto + '</div>' +
+        '<div class="card-info">' + n.data + (ep ? ' · toque para assistir' : '') + '</div>';
+      btn.onclick = () => ep ? tocarEpisodio(n.id, n.episodio) : abrirDetalhes(n.id);
+      row.appendChild(btn);
+    });
+    document.getElementById('rowNovidadesWrap').style.display = NOVIDADES.length ? 'block' : 'none';
+  }
+
+  function renderContinuar() {
+    const progresso = lerJSON('animeflix_progresso', {});
+    const itens = Object.keys(progresso)
+      .map(chave => ({ chave, ...progresso[chave] }))
+      .filter(i => ANIME[i.id] && (ANIME[i.id].episodios || [])[i.episodio] && i.tempo > 5)
+      .sort((x, y) => (y.atualizado || 0) - (x.atualizado || 0));
+    const row = document.getElementById('rowContinuar');
+    row.innerHTML = '';
+    itens.forEach(i => {
+      const a = ANIME[i.id];
+      const ep = a.episodios[i.episodio];
+      const pct = i.duracao ? Math.min(100, Math.round(i.tempo / i.duracao * 100)) : 0;
+      const restante = i.duracao ? ' · faltam ' + formatarTempo(i.duracao - i.tempo) : '';
+      const btn = document.createElement('button');
+      btn.className = 'anime-card';
+      btn.dataset.name = (a.titulo + ' continuar assistindo').toLowerCase();
+      btn.innerHTML = '<img src="' + a.thumb + '" alt="Capa de ' + a.titulo + '">' +
+        '<div class="anime-card-title">' + a.titulo + ' - ' + ep.titulo + '</div>' +
+        '<div class="progresso"><div class="progresso-barra" style="width:' + pct + '%"></div></div>' +
+        '<div class="card-info">Parou em ' + formatarTempo(i.tempo) + restante + '</div>';
+      btn.onclick = () => tocarEpisodio(i.id, i.episodio);
+      const remover = document.createElement('span');
+      remover.className = 'remover-btn';
+      remover.textContent = '×';
+      remover.title = 'Remover de Continuar assistindo';
+      remover.onclick = ev => {
+        ev.stopPropagation();
+        const p = lerJSON('animeflix_progresso', {});
+        delete p[i.chave];
+        salvarJSON('animeflix_progresso', p);
+        renderContinuar();
+      };
+      btn.appendChild(remover);
+      row.appendChild(btn);
+    });
+    document.getElementById('rowContinuarWrap').style.display = itens.length ? 'block' : 'none';
+  }
+
+  function favoritos() { return lerJSON('animeflix_favoritos', []); }
+  function atualizarBotaoFavorito() {
+    const ativo = favoritos().includes(animeAtual);
+    const btn = document.getElementById('favBtn');
+    btn.classList.toggle('ativo', ativo);
+    btn.innerHTML = ativo ? '<i class="fas fa-heart"></i> Favoritado' : '<i class="far fa-heart"></i> Favoritar';
+  }
+  function alternarFavorito() {
+    if (!animeAtual) return;
+    let favs = favoritos();
+    favs = favs.includes(animeAtual) ? favs.filter(f => f !== animeAtual) : [...favs, animeAtual];
+    salvarJSON('animeflix_favoritos', favs);
+    atualizarBotaoFavorito();
+    renderFavoritos();
+  }
+  function renderFavoritos() {
+    const favs = favoritos().filter(id => ANIME[id]);
+    const row = document.getElementById('rowFavoritos');
+    row.innerHTML = '';
+    favs.forEach(id => row.appendChild(criarCard(id)));
+    document.getElementById('rowFavoritosWrap').style.display = favs.length ? 'block' : 'none';
+  }
+  function atualizarFileiras() { renderNovidades(); renderContinuar(); renderFavoritos(); }
 
   function criarCard(id) {
     const a = ANIME[id];
@@ -147,6 +274,7 @@
     document.getElementById('rowMeus').appendChild(criarCard(id));
     document.getElementById('rowTodos').appendChild(criarCard(id));
   });
+  atualizarFileiras();
 
   function abrirDetalhes(id) {
     animeAtual = id;
@@ -170,6 +298,7 @@
       lista.appendChild(btn);
     });
     document.getElementById('emBreve').style.display = episodios.length ? 'none' : 'block';
+    atualizarBotaoFavorito();
     observarDisqus();
   }
 
@@ -211,6 +340,7 @@
     const ep = (a.episodios || [])[indice];
     if (!ep) return;
     animeAtual = id;
+    episodioAtual = indice;
     document.getElementById('mainScreen').style.display = 'none';
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'flex';
@@ -218,12 +348,41 @@
     document.getElementById('playerTitle').textContent = a.titulo + ' - ' + ep.titulo;
     const video = document.getElementById('playerVideo');
     video.poster = a.thumb;
+    const salvo = lerJSON('animeflix_progresso', {})[id + '_' + indice];
+    video.onloadedmetadata = () => {
+      if (salvo && salvo.tempo > 5 && video.duration && salvo.tempo < video.duration - 10) {
+        video.currentTime = salvo.tempo;
+      }
+    };
     video.src = ep.url;
     const promessa = video.play();
     if (promessa) promessa.catch(() => {});
   }
 
+  function salvarProgresso() {
+    const video = document.getElementById('playerVideo');
+    if (!animeAtual || episodioAtual < 0 || !video.duration || video.currentTime <= 5) return;
+    const progresso = lerJSON('animeflix_progresso', {});
+    progresso[animeAtual + '_' + episodioAtual] = {
+      id: animeAtual, episodio: episodioAtual,
+      tempo: video.currentTime, duracao: video.duration, atualizado: Date.now()
+    };
+    salvarJSON('animeflix_progresso', progresso);
+  }
+  const playerVideoEl = document.getElementById('playerVideo');
+  playerVideoEl.addEventListener('timeupdate', () => {
+    if (Date.now() - ultimoSalvamento > 5000) { ultimoSalvamento = Date.now(); salvarProgresso(); }
+  });
+  playerVideoEl.addEventListener('pause', salvarProgresso);
+  playerVideoEl.addEventListener('ended', () => {
+    const progresso = lerJSON('animeflix_progresso', {});
+    delete progresso[animeAtual + '_' + episodioAtual];
+    salvarJSON('animeflix_progresso', progresso);
+    renderContinuar();
+  });
+
   function voltarDoPlayer() {
+    salvarProgresso();
     const video = document.getElementById('playerVideo');
     video.pause();
     video.removeAttribute('src');
@@ -233,6 +392,7 @@
   }
 
   function voltarParaAnimes() {
+    atualizarFileiras();
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('mainScreen').style.display = 'block';
     window.scrollTo(0, 0);
