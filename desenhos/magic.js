@@ -21,6 +21,6 @@ window.DESENHOS.magic = {
     { titulo: "Episódio 2", url: "https://files.catbox.moe/g186nc.mp4" },
     { titulo: "Episódio 3", url: "https://files.catbox.moe/y1u722.mp4" },
     { titulo: "Episódio 4", url: "https://www.image2url.com/r2/default/videos/1798581465973-7b3c65ff-91a7-4c83-b144-8120877ce271.mp4" },
-    { titulo: "Episódio 5", url: "https://drive.usercontent.google.com/download?id=1dxrgzLj6eKAJDErTHzt-ItktG9lnmMRx&export=download&confirm=t" }
+    { titulo: "Episódio 5", url: "https://github.com/fernandacastrooqj-sudo/animeflix-videos/releases/download/v1/mon5.mp4" }
   ]
 };
