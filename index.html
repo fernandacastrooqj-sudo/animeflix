@@ -94,7 +94,7 @@
 
   <!-- Comentários Disqus -->
   <h3 style="margin: 50px 0 20px; text-align:center; color:#e50914; font-weight:600;">Comentários sobre este anime</h3>
-  <div id="disqus_thread" style="margin: 20px 5% 50px; padding: 20px; background: #111; border-radius: 12px;"></div>
+  <div id="disqus_thread" style="margin: 20px 5% 50px; padding: 20px; background: #111; border-radius: 12px; min-height: 320px; color-scheme: dark;"></div>
   <noscript>Por favor ative o JavaScript para ver os <a href="https://disqus.com/?ref_noscript">comentários com Disqus.</a></noscript>
 </div>
 
@@ -170,21 +170,20 @@
     carregarDisqus(id);
   }
 
+  // Disqus simples: carrega uma única vez, na primeira abertura de detalhes
+  // (quando a caixa já está visível). Sem DISQUS.reset: uma conversa só pro site.
   let disqusCarregado = false;
   function carregarDisqus(id) {
-    const config = function () {
-      this.page.url = window.location.href.split('#')[0] + '#' + id;
-      this.page.identifier = 'animeflix-' + id;
+    if (disqusCarregado) return;
+    disqusCarregado = true;
+    window.disqus_config = function () {
+      this.page.url = 'https://fernandacastrooqj-sudo.github.io/animeflix/';
+      this.page.identifier = 'animeflix';
+      this.page.title = 'AnimeFlix TV';
     };
-    if (disqusCarregado && window.DISQUS) {
-      window.DISQUS.reset({ reload: true, config: config });
-      return;
-    }
-    window.disqus_config = config;
     const d = document, s = d.createElement('script');
     s.src = 'https://animeon-3.disqus.com/embed.js';
     s.setAttribute('data-timestamp', +new Date());
-    s.onload = () => { disqusCarregado = true; };
     (d.head || d.body).appendChild(s);
   }
 
