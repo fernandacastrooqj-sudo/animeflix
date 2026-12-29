@@ -36,25 +36,7 @@
     .details-info h1 { font-size:clamp(2rem,7vw,2.8rem); margin-bottom:15px; font-weight:700; line-height:1.15; }
     .back-to-animes-btn { background:#e50914; color:#fff; padding:16px 40px; border:none; border-radius:12px; font-size:1.2rem; font-weight:600; cursor:pointer; margin:30px auto 10px; display:block; transition:0.3s; box-shadow:0 8px 20px rgba(229,9,20,0.5); font-family:inherit; }
     .back-to-animes-btn:hover { transform:scale(1.05); box-shadow:0 12px 30px rgba(229,9,20,0.6); }
-    .episodes-list { padding:0 5% 100px; width:100%; max-width:900px; margin:0 auto; }
-    .ep-item { display:flex; gap:18px; margin:15px 0; padding:15px; border-radius:12px; background:#111; cursor:pointer; transition:0.3s; align-items:center; width:100%; border:none; color:#fff; font-family:inherit; text-align:left; }
-    .ep-item:hover, .ep-item:focus { background:#222; transform:translateY(-4px); box-shadow:0 10px 20px rgba(0,0,0,0.5); }
-    .ep-thumb img { width:110px; height:90px; object-fit:cover; border-radius:10px; display:block; }
-    .ep-info { flex:1; min-width:0; }
-    .ep-title { font-size:1.2rem; font-weight:600; }
-    .ep-duration { color:#aaa; margin:8px 0; font-size:1rem; }
-    .play-icon { font-size:1.6rem; color:#e50914; padding:10px; }
-    #player-area { display:none; position:fixed; inset:0; width:100vw; height:100dvh; background:#000; z-index:9999; align-items:center; justify-content:center; }
-    #player-area.loading::before { content:''; position:absolute; top:50%; left:50%; width:60px; height:60px; border:6px solid #e50914; border-top:6px solid transparent; border-radius:50%; animation:spin 1s linear infinite; z-index:10001; }
-    @keyframes spin { from { transform:translate(-50%,-50%) rotate(0); } to { transform:translate(-50%,-50%) rotate(360deg); } }
-    #player-container { width:100%; max-width:1000px; height:100%; max-height:100dvh; background:#111; position:relative; overflow:hidden; }
-    @media (min-width:700px){ #player-container{ height:72%; border-radius:16px; box-shadow:0 0 40px rgba(0,0,0,0.9);} }
-    #player { width:100%; height:100%; background:#000; }
-    .player-title { position:absolute; top:15px; left:20px; right:150px; font-size:1.1rem; font-weight:600; text-shadow:2px 2px 8px #000; z-index:10001; pointer-events:none; }
-    .player-controls { position:absolute; top:15px; right:20px; display:flex; gap:12px; z-index:10002; }
-    .player-btn { background:#e50914; color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-size:1rem; transition:0.3s; display:flex; align-items:center; gap:6px; font-family:inherit; }
-    .player-btn:hover { background:#ff0000; transform:scale(1.08); }
-    #backBtn { background:rgba(68,68,68,.92); }
+    .em-breve { margin-top:18px; color:#aaa; font-size:1.1rem; }
     .footer { text-align:center; padding:50px 15px 40px; color:#666; font-size:1rem; }
     .sem-resultado { display:none; padding:0 5% 30px; color:#aaa; }
   </style>
@@ -70,8 +52,8 @@
   <div class="hero">
     <div>
       <h1>Magic Mess Academy</h1>
-      <p>Uma academia de magia onde tudo pode dar errado. Assista aos episódios feitos por aqui, direto no player.</p>
-      <button class="play-btn" onclick="abrirDetalhes('magic')"><i class="fas fa-play"></i> PLAY</button>
+      <p>Uma academia de magia onde tudo pode dar errado. Episódios em breve.</p>
+      <button class="play-btn" onclick="abrirDetalhes('magic')"><i class="fas fa-info-circle"></i> Ver capa</button>
       <button class="info-btn" onclick="abrirDetalhes('magic')"><i class="fas fa-info-circle"></i> Mais informações</button>
     </div>
   </div>
@@ -97,56 +79,32 @@
       <h1 id="detailsTitle"></h1>
       <p id="detailsDesc"></p>
       <button class="back-to-animes-btn" onclick="voltarParaAnimes()"><i class="fas fa-arrow-left"></i> Voltar para Animes</button>
-      <button class="play-btn" style="margin-top:15px;" onclick="playEp(0)"><i class="fas fa-play"></i> PLAY EPISÓDIO 1</button>
+      <p class="em-breve">Episódios em breve.</p>
     </div>
   </div>
-  <div class="episodes-list" id="episodesList"></div>
 </div>
 
-<div id="player-area">
-  <div id="player-container">
-    <div class="player-title" id="playerTitle"></div>
-    <video id="player" controls playsinline preload="metadata"></video>
-    <div class="player-controls">
-      <button id="backBtn" class="player-btn"><i class="fas fa-arrow-left"></i> VOLTAR</button>
-    </div>
-    <div id="errorMsg" style="position:absolute; bottom:70px; left:50%; transform:translateX(-50%); width:max-content; max-width:92%; background:rgba(0,0,0,0.85); padding:12px 24px; border-radius:12px; color:#ff6b6b; display:none; font-weight:500; z-index:10001; text-align:center;"></div>
-  </div>
-</div>
 
 <script>
   const ANIME = {
     magic: {
       titulo: "Magic Mess Academy",
       thumb: "magic.jpg",
-      desc: "Uma academia de magia onde tudo pode dar errado.",
-      eps: [
-        { nome: "Episódio 1", url: "https://files.catbox.moe/wkoe4f.mp4" },
-        { nome: "Episódio 2", url: "https://files.catbox.moe/g96p33.mp4" }
-      ]
+      desc: "Uma academia de magia onde tudo pode dar errado."
     },
     kurogane: {
       titulo: "黒鉄：最後の契約",
       thumb: "kurogane.webp",
-      desc: "Kurogane: O Último Pacto.",
-      eps: [
-        { nome: "Episódio 1", url: "https://files.catbox.moe/qcq94h.mp4" },
-        { nome: "Episódio 2", url: "https://files.catbox.moe/qe6s9p.mp4" },
-        { nome: "Episódio 3", url: "https://files.catbox.moe/9l8he3.mp4" }
-      ]
+      desc: "Kurogane: O Último Pacto."
     },
     armadilha: {
       titulo: "Uma Armadilha Chamada Desejo",
       thumb: "armadilha.webp",
-      desc: "Temporada 1.",
-      eps: [
-        { nome: "T1 E1", url: "https://drive.usercontent.google.com/download?id=1t6Hn-nc2sDeGCihXR9JvQvZgYG2YpFb3&export=download&confirm=t" }
-      ]
+      desc: "Temporada 1."
     }
   };
 
   let animeAtual = '';
-  let epAtual = 0;
 
   function criarCard(id) {
     const a = ANIME[id];
@@ -172,66 +130,12 @@
     cover.src = a.thumb;
     cover.alt = 'Capa de ' + a.titulo;
     document.getElementById('detailsTitle').textContent = a.titulo;
-    document.getElementById('detailsDesc').textContent = a.desc + ' • ' + a.eps.length + (a.eps.length === 1 ? ' episódio' : ' episódios');
+    document.getElementById('detailsDesc').textContent = a.desc;
 
-    const lista = document.getElementById('episodesList');
-    lista.innerHTML = '<div style="font-size:2rem;margin:30px 0;color:#fff;font-weight:600;">Episódios</div>';
-    a.eps.forEach((ep, i) => {
-      const div = document.createElement('button');
-      div.className = 'ep-item';
-      div.innerHTML = '<div class="ep-thumb"><img src="' + a.thumb + '" alt=""></div>' +
-        '<div class="ep-info"><div class="ep-title">' + (i + 1) + '. ' + ep.nome + '</div>' +
-        '<div class="ep-duration">Toque para assistir</div></div>' +
-        '<div class="play-icon"><i class="fas fa-play"></i></div>';
-      div.onclick = () => playEp(i);
-      lista.appendChild(div);
-    });
   }
 
-  function playEp(ep) {
-    epAtual = ep;
-    const video = document.getElementById('player');
-    const area = document.getElementById('player-area');
-    const errorMsg = document.getElementById('errorMsg');
-    area.classList.add('loading');
-    errorMsg.style.display = 'none';
-    document.getElementById('playerTitle').textContent = ANIME[animeAtual].titulo + ' - ' + ANIME[animeAtual].eps[ep].nome;
-    video.src = ANIME[animeAtual].eps[ep].url;
-    document.getElementById('detailsScreen').style.display = 'none';
-    area.style.display = 'flex';
-    video.load();
-    video.play().catch(() => {
-      area.classList.remove('loading');
-      errorMsg.textContent = 'Toque no play para começar.';
-      errorMsg.style.display = 'block';
-    });
-  }
-
-  const player = document.getElementById('player');
-  player.addEventListener('canplay', () => document.getElementById('player-area').classList.remove('loading'));
-  player.addEventListener('error', () => {
-    document.getElementById('player-area').classList.remove('loading');
-    const e = document.getElementById('errorMsg');
-    e.textContent = 'Erro ao carregar o episódio. Verifique sua conexão e tente de novo.';
-    e.style.display = 'block';
-  }, true);
-  player.addEventListener('ended', () => {
-    if (animeAtual && epAtual < ANIME[animeAtual].eps.length - 1) playEp(epAtual + 1);
-  });
-
-  document.getElementById('backBtn').addEventListener('click', voltarTela);
-  function voltarTela() {
-    player.pause();
-    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
-    document.getElementById('player-area').style.display = 'none';
-    document.getElementById('player-area').classList.remove('loading');
-    document.getElementById('errorMsg').style.display = 'none';
-    document.getElementById('detailsScreen').style.display = 'flex';
-  }
   function voltarParaAnimes() {
-    player.pause();
     document.getElementById('detailsScreen').style.display = 'none';
-    document.getElementById('player-area').style.display = 'none';
     document.getElementById('mainScreen').style.display = 'block';
     window.scrollTo(0, 0);
   }
