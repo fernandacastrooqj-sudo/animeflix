@@ -492,6 +492,20 @@
 <script src="desenhos/magic.js?v=20261229-hero"></script>
 <script src="desenhos/kurogane.js?v=20261229-hero"></script>
 <script src="desenhos/armadilha.js?v=20261229-hero"></script>
+<!-- Google Cast (sender): abre a lista de Chromecast / Google TV / Android TV
+     com Cast no mesmo Wi-Fi, igual aos sites de anime. Smart TV sem Cast
+     não aparece nessa lista; nesse caso o player cai pro Remote Playback,
+     AirPlay ou pro aviso de espelhar o celular. -->
+<script>
+  window.__animeflixCastPronto = new Promise(function(resolve) {
+    window.__resolverAnimeflixCast = resolve;
+  });
+  window.__onGCastApiAvailable = function(disponivel) {
+    window.__animeflixCastDisponivel = !!disponivel;
+    if (window.__resolverAnimeflixCast) window.__resolverAnimeflixCast(!!disponivel);
+  };
+</script>
+<script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
 <script>
   const ANIME = window.DESENHOS || {};
 
@@ -1696,6 +1710,11 @@
       }
     };
     video.src = ep.url;
+    if (sessaoGoogleCastAtual()) {
+      // Já estava transmitindo: manda o episódio novo pra mesma TV.
+      transmitirParaTV();
+      return;
+    }
     const promessa = video.play();
     if (promessa) promessa.catch(() => {});
   }
@@ -1739,38 +1758,158 @@
     aviso.style.display = 'block';
   }
 
+  const castBtnEl = document.getElementById('playerCastBtn');
+  function atualizarBotaoTV(naTV) {
+    castBtnEl.innerHTML = '<i class="fas fa-tv"></i> ' + (naTV ? 'Na TV' : 'TV');
+  }
+
+  // --- Google Cast (jeito dos sites de anime) ---
+  // Usa o receptor padrão do Google (DEFAULT_MEDIA_RECEIVER_APP_ID), sem
+  // precisar registrar app próprio. Só acha Chromecast, Google TV e
+  // Android TV com Cast, no mesmo Wi-Fi. Smart TV sem Cast não aparece.
+  let googleCastInicializado = false;
+  function inicializarGoogleCast() {
+    if (googleCastInicializado) return true;
+    if (!window.cast || !cast.framework || !window.chrome || !chrome.cast || !chrome.cast.media) return false;
+    try {
+      const contexto = cast.framework.CastContext.getInstance();
+      contexto.setOptions({
+        receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+        autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+      });
+      contexto.addEventListener(
+        cast.framework.CastContextEventType.SESSION_STATE_CHANGED,
+        evento => {
+          const estados = cast.framework.SessionState;
+          if (evento.sessionState === estados.SESSION_STARTED ||
+              evento.sessionState === estados.SESSION_RESUMED) {
+            atualizarBotaoTV(true);
+          } else if (evento.sessionState === estados.SESSION_ENDED) {
+            atualizarBotaoTV(false);
+          }
+        }
+      );
+      googleCastInicializado = true;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function sessaoGoogleCastAtual() {
+    if (!googleCastInicializado || !window.cast || !cast.framework) return null;
+    try {
+      return cast.framework.CastContext.getInstance().getCurrentSession();
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function tipoDoVideo(url) {
+    const caminho = String(url || '').split(/[?#]/)[0].toLowerCase();
+    if (caminho.endsWith('.webm')) return 'video/webm';
+    if (caminho.endsWith('.m3u8')) return 'application/x-mpegURL';
+    if (caminho.endsWith('.mov')) return 'video/quicktime';
+    return 'video/mp4';
+  }
+
+  // Retorna: true = transmitindo (ou erro já avisado), 'cancelado' = a
+  // pessoa fechou a lista, false = sem Cast aqui, tenta o próximo caminho.
+  async function tentarGoogleCast() {
+    if (!window.__animeflixCastPronto) return false;
+    const disponivel = await Promise.race([
+      window.__animeflixCastPronto,
+      new Promise(resolve => setTimeout(() => resolve(false), 2500))
+    ]);
+    if (!disponivel || !inicializarGoogleCast()) return false;
+
+    const contexto = cast.framework.CastContext.getInstance();
+    let sessao = contexto.getCurrentSession();
+    if (!sessao) {
+      try {
+        await contexto.requestSession();
+      } catch (e) {
+        const codigo = e && (e.code || e);
+        if (codigo === chrome.cast.ErrorCode.CANCEL) return 'cancelado';
+        return false; // sem receptor na rede etc.: tenta Remote Playback
+      }
+      sessao = contexto.getCurrentSession();
+    }
+    if (!sessao) return false;
+
+    const a = ANIME[animeAtual];
+    const ep = a && (a.episodios || [])[episodioAtual];
+    if (!ep) return false;
+
+    const video = document.getElementById('playerVideo');
+    const mediaInfo = new chrome.cast.media.MediaInfo(ep.url, tipoDoVideo(ep.url));
+    mediaInfo.streamType = chrome.cast.media.StreamType.BUFFERED;
+    const metadata = new chrome.cast.media.GenericMediaMetadata();
+    metadata.title = a.titulo + ' - ' + ep.titulo;
+    metadata.subtitle = 'AnimeFlix TV';
+    if (a.thumb) {
+      try {
+        metadata.images = [new chrome.cast.Image(new URL(a.thumb, window.location.href).href)];
+      } catch (e) {}
+    }
+    mediaInfo.metadata = metadata;
+
+    const pedido = new chrome.cast.media.LoadRequest(mediaInfo);
+    pedido.autoplay = true;
+    pedido.currentTime = isFinite(video.currentTime) && video.currentTime > 0 ? video.currentTime : 0;
+    try {
+      await sessao.loadMedia(pedido);
+    } catch (e) {
+      mostrarAvisoTV('A TV conectou, mas não aceitou esse episódio kk 💜 pode ser o formato ou o link do vídeo. Espelha o celular: desce a cortina de cima duas vezes, toca em Transmitir ou Espelhar tela e escolhe sua TV, com os dois no mesmo Wi-Fi.');
+      return true;
+    }
+    video.pause();
+    atualizarBotaoTV(true);
+    mostrarAvisoTV('Transmitindo pra TV kk 💜 o episódio passa nela e o celular vira controle.');
+    return true;
+  }
+
   async function transmitirParaTV() {
     const video = document.getElementById('playerVideo');
-    // Chrome/Android: Remote Playback abre a lista de TVs/Chromecast da rede.
+
+    // 1) Google Cast: lista de Chromecast / Google TV / Android TV com Cast.
+    const resultadoCast = await tentarGoogleCast();
+    if (resultadoCast === true || resultadoCast === 'cancelado') return;
+
+    // 2) Remote Playback do navegador (Chrome/Android).
     if (video.remote && typeof video.remote.prompt === 'function') {
       try {
         await video.remote.prompt();
         mostrarAvisoTV('Escolhe sua TV na lista kk 💜 o episódio vai passar nela e o celular vira controle.');
         return;
       } catch (e) {
-        // sem TV encontrada ou cancelado: cai pro aviso de espelhar
+        // sem TV encontrada ou cancelado: cai pro próximo caminho
       }
     }
-    // Safari/iPhone: AirPlay
+    // 3) Safari/iPhone: AirPlay
     if (typeof video.webkitShowPlaybackTargetPicker === 'function') {
       try { video.webkitShowPlaybackTargetPicker(); return; } catch (e) {}
     }
-    mostrarAvisoTV('Nesse navegador não deu pra transmitir direto kk 💜 espelha o celular: desce a cortina de cima duas vezes, toca em Transmitir ou Espelhar tela e escolhe sua TV, com os dois no mesmo Wi-Fi.');
+    // 4) Sem Cast nessa rede/navegador: espelhar é o caminho que funciona.
+    mostrarAvisoTV('Não achei TV com Chromecast/Google Cast nesse Wi-Fi kk 💜 smart TV sem Cast não aparece nessa lista. Espelha o celular: desce a cortina de cima duas vezes, toca em Transmitir ou Espelhar tela e escolhe sua TV, com os dois no mesmo Wi-Fi.');
   }
 
-  const castBtnEl = document.getElementById('playerCastBtn');
   if (playerVideoEl.remote && playerVideoEl.remote.addEventListener) {
     playerVideoEl.remote.addEventListener('connect', () => {
-      castBtnEl.innerHTML = '<i class="fas fa-tv"></i> Na TV';
+      atualizarBotaoTV(true);
       mostrarAvisoTV('Transmitindo pra TV kk 💜');
     });
     playerVideoEl.remote.addEventListener('disconnect', () => {
-      castBtnEl.innerHTML = '<i class="fas fa-tv"></i> TV';
+      atualizarBotaoTV(false);
     });
   }
 
   function voltarDoPlayer() {
     salvarProgresso();
+    if (sessaoGoogleCastAtual()) {
+      try { cast.framework.CastContext.getInstance().endCurrentSession(true); } catch (e) {}
+      atualizarBotaoTV(false);
+    }
     const video = document.getElementById('playerVideo');
     video.pause();
     video.removeAttribute('src');
