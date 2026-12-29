@@ -52,7 +52,10 @@
     .episode-btn:hover, .episode-btn:focus { background:#e50914; border-color:#e50914; transform:scale(1.03); }
     #playerScreen { display:none; flex-direction:column; background:#000; min-height:100dvh; }
     .player-header { padding:20px 5%; display:flex; align-items:center; gap:16px; }
-    .player-header h1 { font-size:clamp(1.2rem,5vw,1.8rem); font-weight:700; }
+    .player-header h1 { font-size:clamp(1.2rem,5vw,1.8rem); font-weight:700; flex:1; min-width:0; }
+    .player-cast-btn { background:#222; color:#fff; padding:12px 18px; border:1px solid #555; border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer; font-family:inherit; flex-shrink:0; }
+    .player-cast-btn:hover, .player-cast-btn:focus { background:#e50914; border-color:#e50914; }
+    .player-cast-aviso { display:none; margin:0 5% 14px; background:#1a1a1a; border:1px solid #444; border-radius:12px; padding:14px 16px; color:#ddd; line-height:1.5; }
     .player-back-btn { background:#e50914; color:#fff; padding:12px 24px; border:none; border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer; font-family:inherit; flex-shrink:0; }
     #playerVideo { width:100%; flex:1; max-height:calc(100dvh - 90px); background:#000; }
     .footer { text-align:center; padding:50px 15px 40px; color:#666; font-size:1rem; }
@@ -476,7 +479,9 @@
   <div class="player-header">
     <button class="player-back-btn" onclick="voltarDoPlayer()"><i class="fas fa-arrow-left"></i> Voltar</button>
     <h1 id="playerTitle"></h1>
+    <button class="player-cast-btn" id="playerCastBtn" type="button" onclick="transmitirParaTV()" aria-label="Transmitir para a TV"><i class="fas fa-tv"></i> TV</button>
   </div>
+  <p class="player-cast-aviso" id="playerCastAviso" role="status"></p>
   <video id="playerVideo" controls playsinline preload="metadata"></video>
 </div>
 
@@ -1681,6 +1686,7 @@
     document.getElementById('playerScreen').style.display = 'flex';
     window.scrollTo(0, 0);
     document.getElementById('playerTitle').textContent = a.titulo + ' - ' + ep.titulo;
+    document.getElementById('playerCastAviso').style.display = 'none';
     const video = document.getElementById('playerVideo');
     video.poster = a.thumb;
     const salvo = lerJSON(chaveProgresso(), {})[id + '_' + indice];
@@ -1726,6 +1732,42 @@
         .eq('anime_id', animeAtual).eq('episodio', episodioAtual).then(() => {}, () => {});
     }
   });
+
+  function mostrarAvisoTV(texto) {
+    const aviso = document.getElementById('playerCastAviso');
+    aviso.textContent = texto;
+    aviso.style.display = 'block';
+  }
+
+  async function transmitirParaTV() {
+    const video = document.getElementById('playerVideo');
+    // Chrome/Android: Remote Playback abre a lista de TVs/Chromecast da rede.
+    if (video.remote && typeof video.remote.prompt === 'function') {
+      try {
+        await video.remote.prompt();
+        mostrarAvisoTV('Escolhe sua TV na lista kk 💜 o episódio vai passar nela e o celular vira controle.');
+        return;
+      } catch (e) {
+        // sem TV encontrada ou cancelado: cai pro aviso de espelhar
+      }
+    }
+    // Safari/iPhone: AirPlay
+    if (typeof video.webkitShowPlaybackTargetPicker === 'function') {
+      try { video.webkitShowPlaybackTargetPicker(); return; } catch (e) {}
+    }
+    mostrarAvisoTV('Nesse navegador não deu pra transmitir direto kk 💜 espelha o celular: desce a cortina de cima duas vezes, toca em Transmitir ou Espelhar tela e escolhe sua TV, com os dois no mesmo Wi-Fi.');
+  }
+
+  const castBtnEl = document.getElementById('playerCastBtn');
+  if (playerVideoEl.remote && playerVideoEl.remote.addEventListener) {
+    playerVideoEl.remote.addEventListener('connect', () => {
+      castBtnEl.innerHTML = '<i class="fas fa-tv"></i> Na TV';
+      mostrarAvisoTV('Transmitindo pra TV kk 💜');
+    });
+    playerVideoEl.remote.addEventListener('disconnect', () => {
+      castBtnEl.innerHTML = '<i class="fas fa-tv"></i> TV';
+    });
+  }
 
   function voltarDoPlayer() {
     salvarProgresso();
