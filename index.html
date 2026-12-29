@@ -779,7 +779,11 @@
     if (!campos) return;
     if (!sb) { mostrarErroLogin('A nuvem não carregou agora. Continue sem conta ou tente de novo.'); return; }
     try {
-      const { data, error } = await sb.auth.signUp({ email: campos.email, password: campos.senha });
+      const { data, error } = await sb.auth.signUp({
+        email: campos.email,
+        password: campos.senha,
+        options: { emailRedirectTo: 'https://fernandacastrooqj-sudo.github.io/animeflix/' }
+      });
       if (error) { mostrarErroLogin(traduzirErroAuth(error, 'criar')); return; }
       if (data.session && data.user) { await aoLogarNaNuvem(data.user); return; }
       // Confirmação por email ligada no Supabase: conta criada, falta confirmar.
