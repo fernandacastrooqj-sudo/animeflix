@@ -477,11 +477,24 @@
 
   // Novidades: lista manual. Pra avisar episódio novo, adicione um item aqui
   // (id da série, índice do episódio começando em 0, texto e data).
+  // Novidades e notificações só aparecem nos últimos 7 dias pela data;
+  // depois somem sozinhas da tela (o item pode continuar nesta lista).
   const NOVIDADES = [
     { id: 'magic', episodio: 2, texto: 'Novo episódio: Magic Mess Academy - Episódio 3 já está no ar!', data: '29/12/2026' },
     { id: 'magic', episodio: 1, texto: 'Novo episódio: Magic Mess Academy - Episódio 2 já está no ar!', data: '29/12/2026' },
     { id: 'magic', episodio: 0, texto: 'Magic Mess Academy estreou no AnimeFlix TV com o Episódio 1.', data: '28/12/2026' }
   ];
+  const JANELA_NOVIDADES_MS = 7 * 24 * 60 * 60 * 1000;
+  function dentroDosUltimos7Dias(quando) {
+    if (!quando || !isFinite(quando)) return false;
+    const agora = new Date();
+    const inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate()).getTime();
+    // Compara por dia: vale do dia de hoje até 7 dias atrás.
+    return quando >= inicioHoje - JANELA_NOVIDADES_MS;
+  }
+  function novidadesRecentes() {
+    return NOVIDADES.filter(n => dentroDosUltimos7Dias(dataNovidade(n.data)));
+  }
 
   function lerJSON(chave, padrao) {
     try { return JSON.parse(localStorage.getItem(chave)) || padrao; } catch (e) { return padrao; }
@@ -960,7 +973,8 @@
   function renderNovidades() {
     const row = document.getElementById('rowNovidades');
     row.innerHTML = '';
-    NOVIDADES.forEach(n => {
+    const recentes = novidadesRecentes();
+    recentes.forEach(n => {
       const a = ANIME[n.id];
       if (!a) return;
       const ep = (a.episodios || [])[n.episodio];
@@ -973,7 +987,7 @@
       btn.onclick = () => ep ? tocarEpisodio(n.id, n.episodio) : abrirDetalhes(n.id);
       row.appendChild(btn);
     });
-    document.getElementById('rowNovidadesWrap').style.display = NOVIDADES.length ? 'block' : 'none';
+    document.getElementById('rowNovidadesWrap').style.display = recentes.length ? 'block' : 'none';
   }
 
   function renderContinuar() {
@@ -1336,7 +1350,7 @@
   }
   function construirNotificacoes() {
     const vistas = notificacoesVistas();
-    const lista = NOVIDADES.map(n => {
+    const lista = novidadesRecentes().map(n => {
       const id = 'novidade:' + n.id + ':' + n.episodio + ':' + n.data;
       return {
         id, tipo: 'novidade', icone: 'fas fa-clapperboard', texto: n.texto,
@@ -1360,7 +1374,9 @@
           });
         });
     }
-    return lista.sort((a, b) => b.quando - a.quando);
+    return lista
+      .filter(n => dentroDosUltimos7Dias(n.quando))
+      .sort((a, b) => b.quando - a.quando);
   }
   function atualizarBadgeNotificacoes() {
     const badge = document.getElementById('notificacoesBadge');
