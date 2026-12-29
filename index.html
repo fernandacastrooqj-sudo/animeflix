@@ -81,6 +81,44 @@
     .sair-btn { background:rgba(0,0,0,0.55); color:#fff; border:1px solid rgba(255,255,255,0.45); border-radius:50px; padding:9px 16px; font-family:inherit; font-weight:600; cursor:pointer; }
     .sair-btn:hover { background:#e50914; border-color:#e50914; }
     @media (max-width:560px) { .usuario-email { display:none; } .topo-logo { font-size:1.05rem; } }
+
+    /* Like */
+    .like-btn { background:rgba(255,255,255,0.15); color:#fff; border:1px solid #555; padding:14px 30px; border-radius:12px; font-size:1.05rem; font-weight:600; cursor:pointer; font-family:inherit; margin:20px 10px 0 0; transition:0.3s; }
+    .like-btn.ativo { background:#e50914; border-color:#e50914; }
+    .like-btn .like-numero { font-weight:700; }
+    .card-likes { font-size:0.85rem; color:#ffb3b8; padding:0 4px 8px; }
+    .perfil-btn { background:rgba(0,0,0,0.55); color:#fff; border:1px solid rgba(255,255,255,0.45); border-radius:50px; padding:9px 16px; font-family:inherit; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .perfil-btn:hover { background:#e50914; border-color:#e50914; }
+
+    /* Perfil (estilo do print: foto redonda, nome, bio, números, Editar) */
+    #profileScreen { display:none; flex-direction:column; min-height:100dvh; background:linear-gradient(180deg, #2b2622 0%, #141210 45%, #000 100%); }
+    .perfil-topo { display:flex; justify-content:space-between; padding:18px; }
+    .perfil-icone-btn { width:48px; height:48px; border-radius:50%; border:none; background:rgba(0,0,0,0.55); color:#fff; font-size:1.15rem; cursor:pointer; }
+    .perfil-cabeca { display:flex; gap:22px; align-items:center; padding:10px 6% 8px; flex-wrap:wrap; }
+    .perfil-foto { width:128px; height:128px; border-radius:50%; object-fit:cover; background:#333; flex-shrink:0; box-shadow:0 8px 30px rgba(0,0,0,0.6); }
+    .perfil-foto-vazia { width:128px; height:128px; border-radius:50%; background:linear-gradient(135deg,#e50914,#5c060b); display:flex; align-items:center; justify-content:center; font-size:3rem; font-weight:700; flex-shrink:0; box-shadow:0 8px 30px rgba(0,0,0,0.6); }
+    .perfil-nome { font-size:clamp(1.9rem,7vw,2.6rem); font-weight:700; line-height:1.1; word-break:break-word; }
+    .perfil-bio { color:#ddd; font-size:1.05rem; margin-top:8px; max-width:480px; line-height:1.45; white-space:pre-wrap; word-break:break-word; }
+    .perfil-numeros { display:flex; align-items:center; gap:14px; padding:26px 6% 6px; flex-wrap:wrap; }
+    .perfil-numero { font-size:1.05rem; color:#eee; }
+    .perfil-numero strong { font-size:1.15rem; }
+    .perfil-separador { color:#777; }
+    .perfil-editar-btn { margin-left:auto; background:#f2f2f2; color:#000; border:none; border-radius:50px; padding:14px 44px; font-size:1.05rem; font-weight:600; cursor:pointer; font-family:inherit; }
+    .perfil-editar-btn:hover { background:#fff; transform:scale(1.03); }
+    .perfil-secoes { display:grid; grid-template-columns:1fr 1fr; gap:18px; padding:34px 6% 10px; }
+    .perfil-secao-titulo { font-size:1.35rem; font-weight:700; }
+    .perfil-secao-info { color:#ccc; margin-top:6px; font-size:1rem; }
+    .perfil-favoritos-row { padding:6px 6% 30px; }
+    .perfil-aviso { color:#888; font-size:0.85rem; padding:0 6% 40px; line-height:1.45; }
+    .perfil-edicao { display:none; padding:10px 6% 40px; max-width:560px; }
+    .perfil-edicao label { display:block; font-size:0.95rem; color:#ddd; margin:18px 0 7px; font-weight:500; }
+    .perfil-edicao input[type="text"], .perfil-edicao textarea { width:100%; background:#222; border:1px solid #444; color:#fff; border-radius:10px; padding:14px 16px; font-size:1rem; font-family:inherit; outline:none; }
+    .perfil-edicao textarea { min-height:96px; resize:vertical; }
+    .perfil-edicao input:focus, .perfil-edicao textarea:focus { border-color:#e50914; box-shadow:0 0 0 3px rgba(229,9,20,0.25); }
+    .perfil-foto-escolher { display:inline-block; background:rgba(255,255,255,0.15); border:1px solid #555; color:#fff; border-radius:12px; padding:13px 24px; font-weight:600; cursor:pointer; margin-top:6px; }
+    .perfil-salvar-btn { background:#e50914; color:#fff; border:none; border-radius:12px; padding:15px 36px; font-size:1.05rem; font-weight:700; cursor:pointer; font-family:inherit; margin:26px 10px 0 0; }
+    .perfil-cancelar-btn { background:transparent; color:#fff; border:1px solid #555; border-radius:12px; padding:14px 30px; font-size:1rem; font-weight:600; cursor:pointer; font-family:inherit; margin-top:26px; }
+    @media (max-width:560px) { .perfil-foto, .perfil-foto-vazia { width:104px; height:104px; } .perfil-editar-btn { margin-left:0; } }
   </style>
 </head>
 <body>
@@ -110,6 +148,7 @@
   <div class="topo-usuario">
     <div class="topo-logo">Anime<span>Flix</span> TV</div>
     <span class="usuario-email" id="usuarioAtual"></span>
+    <button class="perfil-btn" type="button" onclick="abrirPerfil()"><i class="fas fa-user"></i> Perfil</button>
     <button class="sair-btn" type="button" id="sairBtn" onclick="sairDaConta()">Sair</button>
   </div>
   <div class="search-container">
@@ -163,7 +202,8 @@
       <p id="detailsDesc"></p>
       <div class="episodes" id="episodesList"></div>
       <p class="em-breve" id="emBreve" style="display:none;">Episódios em breve.</p>
-      <button class="fav-btn" id="favBtn" onclick="alternarFavorito()"><i class="far fa-heart"></i> Favoritar</button>
+      <button class="like-btn" id="likeBtn" onclick="alternarLike()"><i class="far fa-heart"></i> Like <span class="like-numero" id="likeNumero">0</span></button>
+      <button class="fav-btn" id="favBtn" onclick="alternarFavorito()"><i class="far fa-star"></i> Favoritar</button>
       <button class="back-to-animes-btn" onclick="voltarParaAnimes()"><i class="fas fa-arrow-left"></i> Voltar para Animes</button>
     </div>
   </div>
@@ -174,6 +214,56 @@
     <button id="abrirComentarios" type="button" style="display:block; margin:40px auto; background:#e50914; color:#fff; padding:16px 34px; border:none; border-radius:12px; font-size:1.1rem; font-weight:600; cursor:pointer; font-family:inherit;">Abrir comentários</button>
   </div>
   <noscript>Por favor ative o JavaScript para ver os <a href="https://disqus.com/?ref_noscript">comentários com Disqus.</a></noscript>
+</div>
+
+<div id="profileScreen">
+  <div class="perfil-topo">
+    <button class="perfil-icone-btn" type="button" onclick="fecharPerfil()" aria-label="Voltar"><i class="fas fa-arrow-left"></i></button>
+    <button class="perfil-icone-btn" type="button" onclick="compartilharPerfil()" aria-label="Compartilhar perfil"><i class="fas fa-share-alt"></i></button>
+  </div>
+  <div class="perfil-cabeca">
+    <img class="perfil-foto" id="perfilFoto" alt="Foto do perfil" style="display:none;">
+    <div class="perfil-foto-vazia" id="perfilFotoVazia">?</div>
+    <div>
+      <div class="perfil-nome" id="perfilNome"></div>
+      <p class="perfil-bio" id="perfilBio"></p>
+    </div>
+  </div>
+  <div class="perfil-numeros">
+    <span class="perfil-numero"><strong id="perfilSeguidores">0</strong> Seguidores</span>
+    <span class="perfil-separador">|</span>
+    <span class="perfil-numero"><strong id="perfilSeguindo">0</strong> Seguindo</span>
+    <button class="perfil-editar-btn" type="button" id="perfilEditarBtn" onclick="alternarEdicaoPerfil(true)">Editar</button>
+  </div>
+
+  <form class="perfil-edicao" id="perfilEdicao" novalidate>
+    <label for="perfilFotoInput">Foto do perfil</label>
+    <label class="perfil-foto-escolher" for="perfilFotoInput"><i class="fas fa-camera"></i> Escolher foto</label>
+    <input id="perfilFotoInput" type="file" accept="image/*" style="display:none;">
+    <label for="perfilNomeInput">Nome</label>
+    <input id="perfilNomeInput" type="text" maxlength="40" placeholder="Seu nome">
+    <label for="perfilBioInput">Bio</label>
+    <textarea id="perfilBioInput" maxlength="160" placeholder="Conta um pouquinho de você kk"></textarea>
+    <div>
+      <button class="perfil-salvar-btn" type="submit">Salvar</button>
+      <button class="perfil-cancelar-btn" type="button" onclick="alternarEdicaoPerfil(false)">Cancelar</button>
+    </div>
+  </form>
+
+  <div class="perfil-secoes">
+    <div>
+      <div class="perfil-secao-titulo">Favoritos</div>
+      <div class="perfil-secao-info" id="perfilFavoritosInfo">0 itens</div>
+    </div>
+    <div>
+      <div class="perfil-secao-titulo">Membro desde</div>
+      <div class="perfil-secao-info" id="perfilMembroDesde"></div>
+    </div>
+  </div>
+  <div class="perfil-favoritos-row">
+    <div class="row-container" id="perfilFavoritos"></div>
+  </div>
+  <p class="perfil-aviso">Por enquanto seu perfil fica guardado neste aparelho. Seguidores e seguindo chegam junto com o cadastro na nuvem.</p>
 </div>
 
 <div id="playerScreen">
@@ -246,6 +336,8 @@
   }
   function chaveProgresso() { return 'animeflix_progresso_' + (emailAtual() || 'convidado'); }
   function chaveFavoritos() { return 'animeflix_favoritos_' + (emailAtual() || 'convidado'); }
+  function chaveLikes() { return 'animeflix_likes_' + (emailAtual() || 'convidado'); }
+  function chavePerfil() { return 'animeflix_perfil_' + (emailAtual() || 'convidado'); }
 
   async function hashSenha(senha, salt) {
     const texto = salt + ':' + senha;
@@ -288,6 +380,7 @@
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'none';
+    document.getElementById('profileScreen').style.display = 'none';
     document.getElementById('mainScreen').style.display = 'block';
     const email = emailAtual();
     document.getElementById('usuarioAtual').textContent = email || 'Convidado';
@@ -299,6 +392,7 @@
     document.getElementById('mainScreen').style.display = 'none';
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'none';
+    document.getElementById('profileScreen').style.display = 'none';
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('loginSenha').value = '';
     mostrarErroLogin('');
@@ -425,7 +519,7 @@
     const ativo = favoritos().includes(animeAtual);
     const btn = document.getElementById('favBtn');
     btn.classList.toggle('ativo', ativo);
-    btn.innerHTML = ativo ? '<i class="fas fa-heart"></i> Favoritado' : '<i class="far fa-heart"></i> Favoritar';
+    btn.innerHTML = ativo ? '<i class="fas fa-star"></i> Favoritado' : '<i class="far fa-star"></i> Favoritar';
   }
   function alternarFavorito() {
     if (!animeAtual) return;
@@ -442,14 +536,178 @@
     favs.forEach(id => row.appendChild(criarCard(id)));
     document.getElementById('rowFavoritosWrap').style.display = favs.length ? 'block' : 'none';
   }
-  function atualizarFileiras() { renderNovidades(); renderContinuar(); renderFavoritos(); }
+  function atualizarFileiras() { renderNovidades(); renderContinuar(); renderFavoritos(); atualizarContadoresLike(); }
+
+  // ===== Likes (por enquanto LOCAL, neste aparelho) =====
+  // Cada conta/convidado guarda os próprios likes; o número mostrado soma
+  // os likes de todas as contas guardadas NESTE aparelho. Pra valer pra
+  // todo mundo, depois é ligar na nuvem (ex.: Supabase/Firebase): uma
+  // tabela likes(user_id, anime_id) com chave única nos dois, e trocar
+  // contarLikes/alternarLike por chamadas ao servidor. A tela não muda.
+  function meusLikes() { return lerJSON(chaveLikes(), {}); }
+  function contarLikes(id) {
+    let total = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const chave = localStorage.key(i);
+        if (chave && chave.startsWith('animeflix_likes_')) {
+          if (lerJSON(chave, {})[id]) total++;
+        }
+      }
+    } catch (e) {}
+    return total;
+  }
+  function atualizarBotaoLike() {
+    const ativo = !!meusLikes()[animeAtual];
+    const btn = document.getElementById('likeBtn');
+    btn.classList.toggle('ativo', ativo);
+    btn.innerHTML = (ativo ? '<i class="fas fa-heart"></i>' : '<i class="far fa-heart"></i>') +
+      ' Like <span class="like-numero" id="likeNumero">' + contarLikes(animeAtual) + '</span>';
+  }
+  function atualizarContadoresLike() {
+    document.querySelectorAll('.card-likes').forEach(el => {
+      el.innerHTML = '<i class="fas fa-heart"></i> ' + contarLikes(el.dataset.id);
+    });
+  }
+  function alternarLike() {
+    if (!animeAtual) return;
+    const likes = meusLikes();
+    if (likes[animeAtual]) delete likes[animeAtual]; else likes[animeAtual] = true;
+    salvarJSON(chaveLikes(), likes);
+    atualizarBotaoLike();
+    atualizarContadoresLike();
+  }
+
+  // ===== Perfil (por enquanto LOCAL, neste aparelho) =====
+  // Foto, nome e bio ficam no localStorage da conta atual. Com o cadastro
+  // na nuvem, o perfil passa a existir pras outras pessoas e seguidores/
+  // seguindo deixam de ser sempre 0.
+  let fotoPerfilPendente = null;
+  function perfilAtual() {
+    const salvo = lerJSON(chavePerfil(), null);
+    if (salvo) return salvo;
+    const email = emailAtual();
+    const conta = email ? lerJSON('animeflix_contas', {})[email] : null;
+    const perfil = {
+      nome: email ? email.split('@')[0] : 'Convidado',
+      bio: 'Amo animes kk',
+      foto: '',
+      membroDesde: (conta && conta.criadaEm) || Date.now(),
+      seguidores: 0,
+      seguindo: 0
+    };
+    salvarJSON(chavePerfil(), perfil);
+    return perfil;
+  }
+  function renderPerfil() {
+    const perfil = perfilAtual();
+    const foto = document.getElementById('perfilFoto');
+    const vazia = document.getElementById('perfilFotoVazia');
+    if (perfil.foto) {
+      foto.src = perfil.foto;
+      foto.style.display = 'block';
+      vazia.style.display = 'none';
+    } else {
+      foto.removeAttribute('src');
+      foto.style.display = 'none';
+      vazia.style.display = 'flex';
+      vazia.textContent = (perfil.nome || '?').trim().charAt(0).toUpperCase() || '?';
+    }
+    document.getElementById('perfilNome').textContent = perfil.nome;
+    document.getElementById('perfilBio').textContent = perfil.bio;
+    document.getElementById('perfilSeguidores').textContent = perfil.seguidores || 0;
+    document.getElementById('perfilSeguindo').textContent = perfil.seguindo || 0;
+    document.getElementById('perfilMembroDesde').textContent =
+      new Date(perfil.membroDesde).toLocaleDateString('pt-BR');
+    const favs = favoritos().filter(id => ANIME[id]);
+    document.getElementById('perfilFavoritosInfo').textContent =
+      favs.length + (favs.length === 1 ? ' item' : ' itens');
+    const row = document.getElementById('perfilFavoritos');
+    row.innerHTML = '';
+    favs.forEach(id => row.appendChild(criarCard(id)));
+    atualizarContadoresLike();
+  }
+  function abrirPerfil() {
+    document.getElementById('mainScreen').style.display = 'none';
+    document.getElementById('detailsScreen').style.display = 'none';
+    document.getElementById('playerScreen').style.display = 'none';
+    document.getElementById('profileScreen').style.display = 'flex';
+    alternarEdicaoPerfil(false);
+    renderPerfil();
+    window.scrollTo(0, 0);
+  }
+  function fecharPerfil() {
+    document.getElementById('profileScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'block';
+    atualizarFileiras();
+    window.scrollTo(0, 0);
+  }
+  function alternarEdicaoPerfil(editar) {
+    const form = document.getElementById('perfilEdicao');
+    form.style.display = editar ? 'block' : 'none';
+    document.getElementById('perfilEditarBtn').style.display = editar ? 'none' : 'block';
+    if (editar) {
+      const perfil = perfilAtual();
+      fotoPerfilPendente = null;
+      document.getElementById('perfilNomeInput').value = perfil.nome;
+      document.getElementById('perfilBioInput').value = perfil.bio;
+      document.getElementById('perfilFotoInput').value = '';
+    }
+  }
+  function compartilharPerfil() {
+    const perfil = perfilAtual();
+    const dados = {
+      title: perfil.nome + ' no AnimeFlix TV',
+      text: perfil.nome + ' no AnimeFlix TV: ' + perfil.bio,
+      url: location.href
+    };
+    if (navigator.share) { navigator.share(dados).catch(() => {}); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(dados.url).catch(() => {}); }
+  }
+  document.getElementById('perfilFotoInput').addEventListener('change', function () {
+    const arquivo = this.files && this.files[0];
+    if (!arquivo || !arquivo.type.startsWith('image/')) return;
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // Diminui a foto pra caber no aparelho sem pesar.
+        const lado = 256;
+        const escala = Math.min(1, lado / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * escala);
+        canvas.height = Math.round(img.height * escala);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        fotoPerfilPendente = canvas.toDataURL('image/jpeg', 0.85);
+        const foto = document.getElementById('perfilFoto');
+        foto.src = fotoPerfilPendente;
+        foto.style.display = 'block';
+        document.getElementById('perfilFotoVazia').style.display = 'none';
+      };
+      img.src = leitor.result;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+  document.getElementById('perfilEdicao').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const perfil = perfilAtual();
+    const nome = document.getElementById('perfilNomeInput').value.trim();
+    if (nome) perfil.nome = nome.slice(0, 40);
+    perfil.bio = document.getElementById('perfilBioInput').value.trim().slice(0, 160);
+    if (fotoPerfilPendente) perfil.foto = fotoPerfilPendente;
+    salvarJSON(chavePerfil(), perfil);
+    fotoPerfilPendente = null;
+    alternarEdicaoPerfil(false);
+    renderPerfil();
+  });
 
   function criarCard(id) {
     const a = ANIME[id];
     const btn = document.createElement('button');
     btn.className = 'anime-card';
     btn.dataset.name = (a.titulo + ' ' + a.desc).toLowerCase();
-    btn.innerHTML = '<img src="' + a.thumb + '" alt="Capa de ' + a.titulo + '"><div class="anime-card-title">' + a.titulo + '</div>';
+    btn.innerHTML = '<img src="' + a.thumb + '" alt="Capa de ' + a.titulo + '"><div class="anime-card-title">' + a.titulo + '</div>' +
+      '<div class="card-likes" data-id="' + id + '"><i class="fas fa-heart"></i> ' + contarLikes(id) + '</div>';
     btn.onclick = () => abrirDetalhes(id);
     return btn;
   }
@@ -463,6 +721,7 @@
     animeAtual = id;
     const a = ANIME[id];
     document.getElementById('mainScreen').style.display = 'none';
+    document.getElementById('profileScreen').style.display = 'none';
     document.getElementById('detailsScreen').style.display = 'flex';
     window.scrollTo(0, 0);
     const cover = document.getElementById('detailsCover');
@@ -482,6 +741,7 @@
     });
     document.getElementById('emBreve').style.display = episodios.length ? 'none' : 'block';
     atualizarBotaoFavorito();
+    atualizarBotaoLike();
     observarDisqus();
   }
 
