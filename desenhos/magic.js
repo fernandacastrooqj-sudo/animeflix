@@ -20,6 +20,7 @@ window.DESENHOS.magic = {
     { titulo: "Episódio 1", url: "https://files.catbox.moe/zvk40t.mp4" },
     { titulo: "Episódio 2", url: "https://files.catbox.moe/g186nc.mp4" },
     { titulo: "Episódio 3", url: "https://files.catbox.moe/y1u722.mp4" },
-    { titulo: "Episódio 4", url: "https://files.catbox.moe/o8whtj.mp4" }
+    { titulo: "Episódio 4", url: "https://imgpile.com/embed/ezHwIOI" }
+
   ]
 };
