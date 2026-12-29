@@ -119,6 +119,28 @@
     .perfil-salvar-btn { background:#e50914; color:#fff; border:none; border-radius:12px; padding:15px 36px; font-size:1.05rem; font-weight:700; cursor:pointer; font-family:inherit; margin:26px 10px 0 0; }
     .perfil-cancelar-btn { background:transparent; color:#fff; border:1px solid #555; border-radius:12px; padding:14px 30px; font-size:1rem; font-weight:600; cursor:pointer; font-family:inherit; margin-top:26px; }
     @media (max-width:560px) { .perfil-foto, .perfil-foto-vazia { width:104px; height:104px; } .perfil-editar-btn { margin-left:0; } }
+    .perfil-seguir-btn { margin-left:auto; background:#e50914; color:#fff; border:none; border-radius:50px; padding:14px 40px; font-size:1.05rem; font-weight:700; cursor:pointer; font-family:inherit; }
+    .perfil-seguir-btn.seguindo { background:rgba(255,255,255,0.15); border:1px solid #555; }
+    .perfil-seguir-btn:disabled { opacity:0.65; cursor:default; }
+    .perfil-seguir-erro { display:none; color:#ffb3b8; padding:10px 6% 0; font-size:0.95rem; }
+
+    /* Pessoas */
+    #peopleScreen { display:none; flex-direction:column; min-height:100dvh; background:linear-gradient(180deg,#1a1512 0%,#000 55%); }
+    .pessoas-cabeca { padding:8px 6% 4px; }
+    .pessoas-titulo { font-size:clamp(1.9rem,7vw,2.6rem); font-weight:700; }
+    .pessoas-sub { color:#bbb; margin-top:6px; }
+    .pessoas-lista { display:flex; flex-direction:column; gap:14px; padding:24px 6% 50px; max-width:760px; width:100%; margin:0 auto; }
+    .pessoa-card { display:flex; align-items:center; gap:16px; width:100%; text-align:left; background:rgba(255,255,255,0.07); border:1px solid #333; border-radius:18px; padding:16px; color:#fff; font-family:inherit; cursor:pointer; transition:0.25s; }
+    .pessoa-card:hover, .pessoa-card:focus { border-color:#e50914; transform:scale(1.01); }
+    .pessoa-foto { width:68px; height:68px; border-radius:50%; object-fit:cover; background:#333; flex-shrink:0; }
+    .pessoa-foto-vazia { width:68px; height:68px; border-radius:50%; background:linear-gradient(135deg,#e50914,#5c060b); display:flex; align-items:center; justify-content:center; font-size:1.7rem; font-weight:700; flex-shrink:0; }
+    .pessoa-info { min-width:0; flex:1; }
+    .pessoa-nome { font-size:1.15rem; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .pessoa-bio { color:#ccc; font-size:0.95rem; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .pessoa-numeros { color:#aaa; font-size:0.88rem; margin-top:6px; }
+    .pessoa-voce { background:#e50914; border-radius:50px; padding:5px 12px; font-size:0.8rem; font-weight:700; flex-shrink:0; }
+    .pessoas-estado { color:#bbb; text-align:center; padding:36px 10px; font-size:1.05rem; }
+    @media (max-width:560px) { .perfil-seguir-btn { margin-left:0; } .pessoa-foto, .pessoa-foto-vazia { width:58px; height:58px; } }
   </style>
 </head>
 <body>
@@ -148,6 +170,7 @@
   <div class="topo-usuario">
     <div class="topo-logo">Anime<span>Flix</span> TV</div>
     <span class="usuario-email" id="usuarioAtual"></span>
+    <button class="perfil-btn" type="button" onclick="abrirPessoas()"><i class="fas fa-users"></i> Pessoas</button>
     <button class="perfil-btn" type="button" onclick="abrirPerfil()"><i class="fas fa-user"></i> Perfil</button>
     <button class="sair-btn" type="button" id="sairBtn" onclick="sairDaConta()">Sair</button>
   </div>
@@ -234,7 +257,9 @@
     <span class="perfil-separador">|</span>
     <span class="perfil-numero"><strong id="perfilSeguindo">0</strong> Seguindo</span>
     <button class="perfil-editar-btn" type="button" id="perfilEditarBtn" onclick="alternarEdicaoPerfil(true)">Editar</button>
+    <button class="perfil-seguir-btn" type="button" id="perfilSeguirBtn" onclick="alternarSeguir()" style="display:none;">Seguir</button>
   </div>
+  <p class="perfil-seguir-erro" id="perfilSeguirErro" role="alert"></p>
 
   <form class="perfil-edicao" id="perfilEdicao" novalidate>
     <label for="perfilFotoInput">Foto do perfil</label>
@@ -250,8 +275,8 @@
     </div>
   </form>
 
-  <div class="perfil-secoes">
-    <div>
+  <div class="perfil-secoes" id="perfilSecoes">
+    <div id="perfilFavoritosSecao">
       <div class="perfil-secao-titulo">Favoritos</div>
       <div class="perfil-secao-info" id="perfilFavoritosInfo">0 itens</div>
     </div>
@@ -263,7 +288,20 @@
   <div class="perfil-favoritos-row">
     <div class="row-container" id="perfilFavoritos"></div>
   </div>
-  <p class="perfil-aviso">Com conta, seu perfil fica guardado na nuvem. Como convidado, ele fica só neste aparelho. Seguidores e seguindo chegam em breve.</p>
+  <p class="perfil-aviso" id="perfilAviso">Com conta, seu perfil fica guardado na nuvem e outras pessoas podem ver e seguir você. Como convidado, ele fica só neste aparelho.</p>
+</div>
+
+<div id="peopleScreen">
+  <div class="perfil-topo">
+    <button class="perfil-icone-btn" type="button" onclick="fecharPessoas()" aria-label="Voltar"><i class="fas fa-arrow-left"></i></button>
+  </div>
+  <div class="pessoas-cabeca">
+    <div class="pessoas-titulo">Pessoas</div>
+    <p class="pessoas-sub">Perfis públicos de quem tem conta no AnimeFlix TV. Toque numa pessoa para ver o perfil dela.</p>
+  </div>
+  <div class="pessoas-lista" id="pessoasLista">
+    <p class="pessoas-estado">Carregando pessoas...</p>
+  </div>
 </div>
 
 <div id="playerScreen">
@@ -338,6 +376,11 @@
   let perfilNuvem = null;       // linha da tabela perfis do usuário logado
   let likesNuvemTotal = {};     // anime_id -> total público de likes na nuvem
   let likesNuvemCarregados = false;
+  let perfisPublicos = [];      // linhas da tabela perfis (Pessoas)
+  let seguidoresRelacoes = [];  // linhas da tabela seguidores {seguidor_id, seguido_id}
+  let seguidoresCarregados = false;
+  let perfilExibido = null;     // perfil de outra pessoa aberto, ou null = meu perfil
+  let origemPerfil = 'main';    // de onde o perfil foi aberto: 'main' ou 'pessoas'
 
   function sessaoAtual() { return lerJSON('animeflix_sessao', null); }
   function emailAtual() {
@@ -385,6 +428,7 @@
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'none';
     document.getElementById('profileScreen').style.display = 'none';
+    document.getElementById('peopleScreen').style.display = 'none';
     document.getElementById('mainScreen').style.display = 'block';
     const email = emailAtual();
     document.getElementById('usuarioAtual').textContent = email || 'Convidado';
@@ -397,6 +441,7 @@
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'none';
     document.getElementById('profileScreen').style.display = 'none';
+    document.getElementById('peopleScreen').style.display = 'none';
     document.getElementById('loginScreen').style.display = 'flex';
     document.getElementById('loginSenha').value = '';
     mostrarErroLogin('');
@@ -418,6 +463,199 @@
       if (animeAtual) atualizarBotaoLike();
     } catch (e) {}
   }
+  // ----- Pessoas e seguidores (tabelas perfis + seguidores) -----
+  // perfis é público (foto, nome, bio, criado_em); favoritos/progresso
+  // são só do dono e nunca aparecem no perfil de outra pessoa.
+  // seguidores(seguidor_id, seguido_id): leitura pública pras contagens
+  // serem iguais pra todo mundo; seguir/deixar de seguir exige conta.
+  function contagensDe(id) {
+    let seguidores = 0, seguindo = 0;
+    seguidoresRelacoes.forEach(r => {
+      if (r.seguido_id === id) seguidores++;
+      if (r.seguidor_id === id) seguindo++;
+    });
+    return { seguidores, seguindo };
+  }
+  function euSigo(id) {
+    return !!(usuarioNuvem && seguidoresRelacoes.some(
+      r => r.seguidor_id === usuarioNuvem.id && r.seguido_id === id));
+  }
+  async function carregarSeguidores() {
+    if (!sb) return;
+    try {
+      const { data, error } = await sb.from('seguidores').select('seguidor_id,seguido_id');
+      if (error || !data) return;
+      seguidoresRelacoes = data;
+      seguidoresCarregados = true;
+      if (document.getElementById('peopleScreen').style.display !== 'none') renderPessoas();
+      if (document.getElementById('profileScreen').style.display !== 'none') renderPerfil();
+    } catch (e) {}
+  }
+  async function carregarPessoas() {
+    if (!sb) return false;
+    try {
+      const [perfisRes] = await Promise.all([
+        sb.from('perfis').select('id,nome,bio,avatar_url,criado_em')
+          .order('criado_em', { ascending: true }).limit(200),
+        carregarSeguidores()
+      ]);
+      if (perfisRes.error || !perfisRes.data) return false;
+      perfisPublicos = perfisRes.data;
+      return true;
+    } catch (e) { return false; }
+  }
+  function fotoSegura(url) {
+    return (typeof url === 'string' && (url.startsWith('data:image/') || url.startsWith('https://')))
+      ? url : '';
+  }
+  function renderPessoas() {
+    const lista = document.getElementById('pessoasLista');
+    lista.innerHTML = '';
+    if (!perfisPublicos.length) {
+      const p = document.createElement('p');
+      p.className = 'pessoas-estado';
+      p.textContent = 'Ainda não tem ninguém por aqui. Crie sua conta e seja a primeira pessoa kk 💜';
+      lista.appendChild(p);
+      return;
+    }
+    perfisPublicos.forEach(perfil => {
+      const nome = perfil.nome || 'Sem nome';
+      const contagens = contagensDe(perfil.id);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'pessoa-card';
+      const fotoUrl = fotoSegura(perfil.avatar_url);
+      if (fotoUrl) {
+        const img = document.createElement('img');
+        img.className = 'pessoa-foto';
+        img.src = fotoUrl;
+        img.alt = 'Foto de ' + nome;
+        card.appendChild(img);
+      } else {
+        const vazia = document.createElement('div');
+        vazia.className = 'pessoa-foto-vazia';
+        vazia.textContent = nome.trim().charAt(0).toUpperCase() || '?';
+        card.appendChild(vazia);
+      }
+      const info = document.createElement('div');
+      info.className = 'pessoa-info';
+      const nomeEl = document.createElement('div');
+      nomeEl.className = 'pessoa-nome';
+      nomeEl.textContent = nome;
+      const bioEl = document.createElement('div');
+      bioEl.className = 'pessoa-bio';
+      bioEl.textContent = perfil.bio || '';
+      const numerosEl = document.createElement('div');
+      numerosEl.className = 'pessoa-numeros';
+      numerosEl.textContent = contagens.seguidores + (contagens.seguidores === 1 ? ' seguidor' : ' seguidores') +
+        ' · ' + contagens.seguindo + ' seguindo' +
+        (euSigo(perfil.id) ? ' · você segue' : '');
+      info.appendChild(nomeEl);
+      if (perfil.bio) info.appendChild(bioEl);
+      info.appendChild(numerosEl);
+      card.appendChild(info);
+      if (usuarioNuvem && perfil.id === usuarioNuvem.id) {
+        const voce = document.createElement('span');
+        voce.className = 'pessoa-voce';
+        voce.textContent = 'Você';
+        card.appendChild(voce);
+      }
+      card.onclick = () => abrirPerfilPessoa(perfil.id);
+      lista.appendChild(card);
+    });
+  }
+  async function abrirPessoas() {
+    document.getElementById('mainScreen').style.display = 'none';
+    document.getElementById('detailsScreen').style.display = 'none';
+    document.getElementById('playerScreen').style.display = 'none';
+    document.getElementById('profileScreen').style.display = 'none';
+    document.getElementById('peopleScreen').style.display = 'flex';
+    window.scrollTo(0, 0);
+    if (!perfisPublicos.length) {
+      document.getElementById('pessoasLista').innerHTML =
+        '<p class="pessoas-estado">Carregando pessoas...</p>';
+    } else {
+      renderPessoas();
+    }
+    const ok = await carregarPessoas();
+    if (document.getElementById('peopleScreen').style.display === 'none') return;
+    if (ok) renderPessoas();
+    else if (!perfisPublicos.length) {
+      document.getElementById('pessoasLista').innerHTML =
+        '<p class="pessoas-estado">Não deu pra carregar as pessoas agora. Confira a internet e tente de novo.</p>';
+    }
+  }
+  function fecharPessoas() {
+    document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'block';
+    atualizarFileiras();
+    window.scrollTo(0, 0);
+  }
+  async function abrirPerfilPessoa(id) {
+    if (usuarioNuvem && id === usuarioNuvem.id) { origemPerfil = 'pessoas'; abrirPerfil(); return; }
+    let perfil = perfisPublicos.find(p => p.id === id) || null;
+    if (!perfil && sb) {
+      try {
+        const { data } = await sb.from('perfis').select('id,nome,bio,avatar_url,criado_em')
+          .eq('id', id).maybeSingle();
+        perfil = data || null;
+      } catch (e) {}
+    }
+    if (!perfil) return;
+    perfilExibido = perfil;
+    origemPerfil = 'pessoas';
+    document.getElementById('mainScreen').style.display = 'none';
+    document.getElementById('detailsScreen').style.display = 'none';
+    document.getElementById('playerScreen').style.display = 'none';
+    document.getElementById('peopleScreen').style.display = 'none';
+    document.getElementById('profileScreen').style.display = 'flex';
+    alternarEdicaoPerfil(false);
+    renderPerfil();
+    window.scrollTo(0, 0);
+    carregarSeguidores();
+  }
+  async function alternarSeguir() {
+    if (!perfilExibido) return;
+    const btn = document.getElementById('perfilSeguirBtn');
+    const erro = document.getElementById('perfilSeguirErro');
+    erro.style.display = 'none';
+    if (!sb || !usuarioNuvem) {
+      erro.textContent = 'Entre com sua conta pra seguir pessoas kk 💜';
+      erro.style.display = 'block';
+      return;
+    }
+    const alvo = perfilExibido.id;
+    const seguindo = euSigo(alvo);
+    btn.disabled = true;
+    // Atualiza a tela na hora; se a nuvem recusar, volta atrás.
+    if (seguindo) {
+      seguidoresRelacoes = seguidoresRelacoes.filter(
+        r => !(r.seguidor_id === usuarioNuvem.id && r.seguido_id === alvo));
+    } else {
+      seguidoresRelacoes = [...seguidoresRelacoes, { seguidor_id: usuarioNuvem.id, seguido_id: alvo }];
+    }
+    renderPerfil();
+    try {
+      const req = seguindo
+        ? sb.from('seguidores').delete().eq('seguidor_id', usuarioNuvem.id).eq('seguido_id', alvo)
+        : sb.from('seguidores').insert({ seguidor_id: usuarioNuvem.id, seguido_id: alvo });
+      const { error } = await req;
+      if (error) throw error;
+      await carregarSeguidores();
+    } catch (e) {
+      if (seguindo) {
+        seguidoresRelacoes = [...seguidoresRelacoes, { seguidor_id: usuarioNuvem.id, seguido_id: alvo }];
+      } else {
+        seguidoresRelacoes = seguidoresRelacoes.filter(
+          r => !(r.seguidor_id === usuarioNuvem.id && r.seguido_id === alvo));
+      }
+      erro.textContent = 'Não deu pra ' + (seguindo ? 'deixar de seguir' : 'seguir') + ' agora. Tente de novo.';
+      erro.style.display = 'block';
+    }
+    btn.disabled = false;
+    renderPerfil();
+  }
+
   async function sincronizarDaNuvem() {
     if (!sb || !usuarioNuvem) return;
     const uid = usuarioNuvem.id;
@@ -471,7 +709,7 @@
         salvarJSON(chaveProgresso(), progresso);
       }
     } catch (e) {}
-    await carregarLikesPublicos();
+    await Promise.all([carregarLikesPublicos(), carregarSeguidores()]);
     atualizarFileiras();
     if (animeAtual) { atualizarBotaoFavorito(); atualizarBotaoLike(); }
   }
@@ -507,14 +745,17 @@
   function entrarComoConvidado() {
     usuarioNuvem = null;
     perfilNuvem = null;
+    perfilExibido = null;
     salvarJSON('animeflix_sessao', { convidado: true });
     abrirSite();
     carregarLikesPublicos();
+    carregarSeguidores();
   }
   async function sairDaConta() {
     if (sb && usuarioNuvem) { try { await sb.auth.signOut(); } catch (e) {} }
     usuarioNuvem = null;
     perfilNuvem = null;
+    perfilExibido = null;
     try { localStorage.removeItem('animeflix_sessao'); } catch (e) {}
     mostrarLogin();
   }
@@ -687,7 +928,8 @@
   // ===== Perfil: nuvem (tabela perfis) + convidado local =====
   // Logado: nome, bio e foto (dataURL pequena em avatar_url) ficam na
   // tabela perfis. Convidado: só neste aparelho. Seguidores/seguindo
-  // seguem 0 até existir a tabela de seguir.
+  // vêm da tabela seguidores; o mesmo perfil serve pra outra pessoa
+  // (perfilExibido), sem Editar e sem favoritos dela.
   let fotoPerfilPendente = null;
   function perfilAtual() {
     const salvo = lerJSON(chavePerfil(), null);
@@ -707,7 +949,13 @@
     return perfil;
   }
   function renderPerfil() {
-    const perfil = perfilAtual();
+    const outraPessoa = !!perfilExibido;
+    const meu = perfilAtual();
+    const perfil = outraPessoa
+      ? { nome: perfilExibido.nome || 'Sem nome', bio: perfilExibido.bio || '',
+          foto: fotoSegura(perfilExibido.avatar_url),
+          membroDesde: perfilExibido.criado_em ? new Date(perfilExibido.criado_em).getTime() : null }
+      : meu;
     const foto = document.getElementById('perfilFoto');
     const vazia = document.getElementById('perfilFotoVazia');
     if (perfil.foto) {
@@ -722,37 +970,74 @@
     }
     document.getElementById('perfilNome').textContent = perfil.nome;
     document.getElementById('perfilBio').textContent = perfil.bio;
-    document.getElementById('perfilSeguidores').textContent = perfil.seguidores || 0;
-    document.getElementById('perfilSeguindo').textContent = perfil.seguindo || 0;
-    document.getElementById('perfilMembroDesde').textContent =
-      new Date(perfil.membroDesde).toLocaleDateString('pt-BR');
-    const favs = favoritos().filter(id => ANIME[id]);
-    document.getElementById('perfilFavoritosInfo').textContent =
-      favs.length + (favs.length === 1 ? ' item' : ' itens');
-    const row = document.getElementById('perfilFavoritos');
-    row.innerHTML = '';
-    favs.forEach(id => row.appendChild(criarCard(id)));
-    atualizarContadoresLike();
+    // Contagens reais da tabela seguidores (iguais pra todo mundo).
+    // Convidado sem conta na nuvem: 0, porque ninguém pode seguir ele.
+    const idContagem = outraPessoa ? perfilExibido.id : (usuarioNuvem ? usuarioNuvem.id : null);
+    const contagens = idContagem ? contagensDe(idContagem) : { seguidores: 0, seguindo: 0 };
+    document.getElementById('perfilSeguidores').textContent = contagens.seguidores;
+    document.getElementById('perfilSeguindo').textContent = contagens.seguindo;
+    document.getElementById('perfilMembroDesde').textContent = perfil.membroDesde
+      ? new Date(perfil.membroDesde).toLocaleDateString('pt-BR') : '';
+    const editando = document.getElementById('perfilEdicao').style.display === 'block';
+    document.getElementById('perfilEditarBtn').style.display =
+      (!outraPessoa && !editando) ? 'block' : 'none';
+    const seguirBtn = document.getElementById('perfilSeguirBtn');
+    seguirBtn.style.display = outraPessoa ? 'block' : 'none';
+    if (outraPessoa) {
+      const seguindo = euSigo(perfilExibido.id);
+      seguirBtn.textContent = !usuarioNuvem ? 'Entrar para seguir' : (seguindo ? 'Seguindo' : 'Seguir');
+      seguirBtn.classList.toggle('seguindo', seguindo);
+    }
+    // Favoritos são só do dono: no perfil de outra pessoa não aparecem.
+    document.getElementById('perfilFavoritosSecao').style.display = outraPessoa ? 'none' : 'block';
+    document.getElementById('perfilFavoritos').style.display = outraPessoa ? 'none' : 'flex';
+    document.getElementById('perfilAviso').textContent = outraPessoa
+      ? 'Perfil público. Os favoritos de cada pessoa são privados e só ela vê.'
+      : 'Com conta, seu perfil fica guardado na nuvem e outras pessoas podem ver e seguir você. Como convidado, ele fica só neste aparelho.';
+    if (!outraPessoa) {
+      const favs = favoritos().filter(id => ANIME[id]);
+      document.getElementById('perfilFavoritosInfo').textContent =
+        favs.length + (favs.length === 1 ? ' item' : ' itens');
+      const row = document.getElementById('perfilFavoritos');
+      row.innerHTML = '';
+      favs.forEach(id => row.appendChild(criarCard(id)));
+      atualizarContadoresLike();
+    }
   }
   function abrirPerfil() {
+    perfilExibido = null;
+    if (origemPerfil !== 'pessoas') origemPerfil = 'main';
     document.getElementById('mainScreen').style.display = 'none';
     document.getElementById('detailsScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'none';
+    document.getElementById('peopleScreen').style.display = 'none';
     document.getElementById('profileScreen').style.display = 'flex';
+    document.getElementById('perfilSeguirErro').style.display = 'none';
     alternarEdicaoPerfil(false);
     renderPerfil();
     window.scrollTo(0, 0);
+    carregarSeguidores();
   }
   function fecharPerfil() {
     document.getElementById('profileScreen').style.display = 'none';
-    document.getElementById('mainScreen').style.display = 'block';
-    atualizarFileiras();
+    perfilExibido = null;
+    if (origemPerfil === 'pessoas') {
+      origemPerfil = 'main';
+      document.getElementById('peopleScreen').style.display = 'flex';
+      renderPessoas();
+    } else {
+      document.getElementById('peopleScreen').style.display = 'none';
+      document.getElementById('mainScreen').style.display = 'block';
+      atualizarFileiras();
+    }
     window.scrollTo(0, 0);
   }
   function alternarEdicaoPerfil(editar) {
+    if (perfilExibido) editar = false; // perfil de outra pessoa não se edita
     const form = document.getElementById('perfilEdicao');
     form.style.display = editar ? 'block' : 'none';
-    document.getElementById('perfilEditarBtn').style.display = editar ? 'none' : 'block';
+    document.getElementById('perfilEditarBtn').style.display =
+      (!editar && !perfilExibido) ? 'block' : 'none';
     if (editar) {
       const perfil = perfilAtual();
       fotoPerfilPendente = null;
@@ -762,7 +1047,9 @@
     }
   }
   function compartilharPerfil() {
-    const perfil = perfilAtual();
+    const perfil = perfilExibido
+      ? { nome: perfilExibido.nome || 'Sem nome', bio: perfilExibido.bio || '' }
+      : perfilAtual();
     const dados = {
       title: perfil.nome + ' no AnimeFlix TV',
       text: perfil.nome + ' no AnimeFlix TV: ' + perfil.bio,
@@ -847,7 +1134,7 @@
       } catch (e) {}
     }
     const sessao = sessaoAtual();
-    if (sessao && sessao.convidado) { abrirSite(); carregarLikesPublicos(); }
+    if (sessao && sessao.convidado) { abrirSite(); carregarLikesPublicos(); carregarSeguidores(); }
     else mostrarLogin();
   })();
 
@@ -856,6 +1143,7 @@
     const a = ANIME[id];
     document.getElementById('mainScreen').style.display = 'none';
     document.getElementById('profileScreen').style.display = 'none';
+    document.getElementById('peopleScreen').style.display = 'none';
     document.getElementById('detailsScreen').style.display = 'flex';
     window.scrollTo(0, 0);
     const cover = document.getElementById('detailsCover');
@@ -920,6 +1208,7 @@
     episodioAtual = indice;
     document.getElementById('mainScreen').style.display = 'none';
     document.getElementById('detailsScreen').style.display = 'none';
+    document.getElementById('peopleScreen').style.display = 'none';
     document.getElementById('playerScreen').style.display = 'flex';
     window.scrollTo(0, 0);
     document.getElementById('playerTitle').textContent = a.titulo + ' - ' + ep.titulo;
