@@ -1,0 +1,24 @@
+// Magic Mess Academy
+// Para trocar a sinopse, mude só o texto entre aspas em "desc".
+// Não apague as aspas nem as vírgulas.
+// Para adicionar episódio, copie uma linha de episódio e troque título e link.
+
+window.DESENHOS = window.DESENHOS || {};
+
+window.DESENHOS.magic = {
+  // Nome do desenho
+  titulo: "Magic Mess Academy",
+
+  // Capa: arquivo que fica na pasta principal do site
+  thumb: "magic.jpg",
+
+  // Sinopse: troque o texto entre aspas
+  desc: "Numa academia de magia, a bagunça faz parte da rotina: feitiços, confusões e situações inesperadas a cada episódio.",
+
+  // Episódios, na ordem em que aparecem no site
+  episodios: [
+    { titulo: "Episódio 1", url: "https://files.catbox.moe/zvk40t.mp4" },
+    { titulo: "Episódio 2", url: "https://files.catbox.moe/g186nc.mp4" },
+    { titulo: "Episódio 3", url: "https://files.catbox.moe/y1u722.mp4" }
+  ]
+};
