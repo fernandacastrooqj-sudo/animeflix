@@ -273,13 +273,8 @@
     <div class="row-container" id="rowContinuar"></div>
   </div>
 
-  <div class="row" id="rowFavoritosWrap" style="display:none;">
-    <div class="row-title">Favoritos</div>
-    <div class="row-container" id="rowFavoritos"></div>
-  </div>
-
   <div class="row">
-    <div class="row-title">Meus Animes</div>
+    <div class="row-title">Animes de Ação</div>
     <div class="row-container" id="rowMeus"></div>
   </div>
 
@@ -1083,11 +1078,10 @@
     }
   }
   function renderFavoritos() {
+    // Favoritos não aparecem na página inicial: só no perfil (linha clicável).
     const favs = favoritos().filter(id => ANIME[id]);
-    const row = document.getElementById('rowFavoritos');
-    row.innerHTML = '';
-    favs.forEach(id => row.appendChild(criarCard(id)));
-    document.getElementById('rowFavoritosWrap').style.display = favs.length ? 'block' : 'none';
+    const info = document.getElementById('perfilFavoritosInfo');
+    if (info) info.textContent = favs.length + (favs.length === 1 ? ' item' : ' itens');
   }
   function alternarSinopse(btn) {
     const bloco = btn.closest('.sinopse-bloco');
