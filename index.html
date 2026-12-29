@@ -455,29 +455,13 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Catálogo: um arquivo para cada desenho, na pasta desenhos.
+     Para trocar sinopse ou episódios, edite o arquivo do desenho. -->
+<script src="desenhos/magic.js"></script>
+<script src="desenhos/kurogane.js"></script>
+<script src="desenhos/armadilha.js"></script>
 <script>
-  const ANIME = {
-    magic: {
-      titulo: "Magic Mess Academy",
-      thumb: "magic.jpg",
-      desc: "Numa academia de magia, a bagunça faz parte da rotina: feitiços, confusões e situações inesperadas a cada episódio.",
-      episodios: [
-        { titulo: "Episódio 1", url: "https://files.catbox.moe/zvk40t.mp4" },
-        { titulo: "Episódio 2", url: "https://files.catbox.moe/g186nc.mp4" },
-        { titulo: "Episódio 3", url: "https://files.catbox.moe/y1u722.mp4" }
-      ]
-    },
-    kurogane: {
-      titulo: "黒鉄：最後の契約",
-      thumb: "kurogane.webp",
-      desc: "Kurogane: O Último Pacto. Um pacto final, escolhas difíceis e um destino que não dá pra desfazer."
-    },
-    armadilha: {
-      titulo: "Uma Armadilha Chamada Desejo",
-      thumb: "armadilha.webp",
-      desc: "Quando o desejo vira armadilha, cada escolha aproxima... e complica. Temporada 1."
-    }
-  };
+  const ANIME = window.DESENHOS || {};
 
   let animeAtual = '';
   let episodioAtual = -1;
