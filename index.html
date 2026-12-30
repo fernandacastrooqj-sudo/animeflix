@@ -47,9 +47,9 @@
     .back-to-animes-btn { background:#e50914; color:#fff; padding:16px 40px; border:none; border-radius:12px; font-size:1.2rem; font-weight:600; cursor:pointer; margin:30px auto 10px; display:block; transition:0.3s; box-shadow:0 8px 20px rgba(229,9,20,0.5); font-family:inherit; }
     .back-to-animes-btn:hover { transform:scale(1.05); box-shadow:0 12px 30px rgba(229,9,20,0.6); }
     .em-breve { margin-top:18px; color:#aaa; font-size:1.1rem; }
-    .episodes { margin-top:25px; display:flex; flex-direction:column; gap:12px; align-items:center; }
-    .episode-btn { background:#222; color:#fff; border:1px solid #444; padding:16px 34px; border-radius:12px; font-size:1.1rem; font-weight:600; cursor:pointer; font-family:inherit; transition:0.3s; min-width:min(340px,85vw); }
-    .episode-btn:hover, .episode-btn:focus { background:#e50914; border-color:#e50914; transform:scale(1.03); }
+    .episodes { margin-top:25px; display:flex; flex-direction:column; gap:0; align-items:stretch; width:min(760px,92vw); margin-left:auto; margin-right:auto; text-align:left; }     .temporada-titulo { font-size:1.3rem; font-weight:700; margin:6px 0 14px; text-align:left; }     .comecar-btn { display:block; width:min(760px,92vw); margin:22px auto 6px; background:#f47521; color:#fff; border:none; border-radius:10px; padding:16px 20px; font-size:1.1rem; font-weight:700; font-family:inherit; cursor:pointer; }     .comecar-btn:hover, .comecar-btn:focus { background:#ff8438; }
+    .episode-btn { display:flex; align-items:center; gap:16px; width:100%; background:transparent; color:#fff; border:none; border-bottom:1px solid #2a2a2a; padding:14px 6px; font-size:1.05rem; font-weight:600; cursor:pointer; font-family:inherit; text-align:left; }     .ep-thumb { width:132px; height:76px; object-fit:cover; border-radius:8px; flex-shrink:0; background:#222; }     .ep-info { display:flex; flex-direction:column; gap:5px; min-width:0; }     .ep-titulo { font-weight:600; }     .ep-meta { color:#aaa; font-size:0.92rem; font-weight:400; }
+    .episode-btn:hover, .episode-btn:focus { background:#1a1a1a; } .temporada-titulo { font-size:1.3rem; font-weight:700; margin:6px 0 14px; text-align:left; } .comecar-btn { display:block; width:min(760px,92vw); margin:22px auto 6px; background:#f47521; color:#fff; border:none; border-radius:10px; padding:16px 20px; font-size:1.1rem; font-weight:700; font-family:inherit; cursor:pointer; } .comecar-btn:hover, .comecar-btn:focus { background:#ff8438; } .ep-thumb { width:132px; height:76px; object-fit:cover; border-radius:8px; flex-shrink:0; background:#222; } .ep-info { display:flex; flex-direction:column; gap:5px; min-width:0; } .ep-titulo { font-weight:600; } .ep-meta { color:#aaa; font-size:0.92rem; font-weight:400; }
     #playerScreen { display:none; flex-direction:column; background:#000; min-height:100dvh; }
     .player-header { padding:20px 5%; display:flex; align-items:center; gap:16px; }
     .player-header h1 { font-size:clamp(1.2rem,5vw,1.8rem); font-weight:700; flex:1; min-width:0; }
@@ -1635,15 +1635,15 @@
     prepararSinopse('detailsSinopse');
     const lista = document.getElementById('episodesList');
     lista.innerHTML = '';
-    const episodios = a.episodios || [];
+    const episodios = a.episodios || []; const tempTitulo = document.createElement('div'); tempTitulo.className = 'temporada-titulo'; tempTitulo.textContent = 'Temporada 1'; lista.appendChild(tempTitulo);
     episodios.forEach((ep, i) => {
       const btn = document.createElement('button');
       btn.className = 'episode-btn';
-      btn.innerHTML = '<i class="fas fa-play"></i> ' + ep.titulo;
+      btn.innerHTML = '<img class="ep-thumb" src="' + a.thumb + '" alt=""><span class="ep-info"><span class="ep-titulo">' + ep.titulo + '</span><span class="ep-meta">23m</span></span>';
       btn.onclick = () => tocarEpisodio(id, i);
       lista.appendChild(btn);
     });
-    document.getElementById('emBreve').style.display = episodios.length ? 'none' : 'block';
+    if (episodios.length) { const comecarBtn = document.createElement('button'); comecarBtn.className = 'comecar-btn'; comecarBtn.textContent = 'Começar a assistir E1'; comecarBtn.addEventListener('click', () => tocarEpisodio(a.id, 0)); lista.appendChild(comecarBtn); } document.getElementById('emBreve').style.display = episodios.length ? 'none' : 'block';
     atualizarBotaoFavorito();
     atualizarBotaoLike();
     observarDisqus();
