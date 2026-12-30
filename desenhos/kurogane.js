@@ -21,7 +21,7 @@ window.DESENHOS.kurogane = {
     {titulo: "Episódio 1", url: "https://files.catbox.moe/cnrkeu.mp4" },
     {titulo: "Episódio 2", url: "https://files.catbox.moe/j1lgn6.mp4" },
     {titulo: "Episódio 3", url: "https://files.catbox.moe/m1xdkg.mp4" },
-    {título: "Episódio 4", url: "https://files.catbox.moe/albghp.mp4" },
-    {título: "Episódio 5", url: "https://files.catbox.moe/ffvt11.mp4" },
+    {titulo: "Episódio 4", url: "https://files.catbox.moe/albghp.mp4" },
+    {titulo: "Episódio 5", url: "https://files.catbox.moe/ffvt11.mp4" },
   ]
 };
