@@ -1643,7 +1643,7 @@
       btn.onclick = () => tocarEpisodio(id, i);
       lista.appendChild(btn);
     });
-    if (episodios.length) { const comecarBtn = document.createElement('button'); comecarBtn.className = 'comecar-btn'; comecarBtn.textContent = 'Começar a assistir E1'; comecarBtn.addEventListener('click', () => tocarEpisodio(a.id, 0)); lista.appendChild(comecarBtn); } document.getElementById('emBreve').style.display = episodios.length ? 'none' : 'block';
+    if (episodios.length) { const comecarBtn = document.createElement('button'); comecarBtn.className = 'comecar-btn'; comecarBtn.textContent = 'Começar a assistir E1'; comecarBtn.addEventListener('click', () => tocarEpisodio(id, 0)); lista.appendChild(comecarBtn); } document.getElementById('emBreve').style.display = episodios.length ? 'none' : 'block';
     atualizarBotaoFavorito();
     atualizarBotaoLike();
     observarDisqus();
