@@ -13,7 +13,7 @@ window.DESENHOS.magic = {
   thumb: "magic.jpg",
 
   // Sinopse: troque o texto entre aspas
-  desc: "Numa academia de magia, a bagunça faz parte da rotina: feitiços, confusões e situações inesperadas a cada episódio.",
+  desc: "Satsuki Amamiya was feeling down due to the graduation of the high school Photography Club's president. However, her best friend and fellow member An Kiriyama encourages Satsuki to dedicate herself to the newly merged Cinephoto Club. Join Satsuki and An as they set out to track down a missing camera, meet new faces, and capture stunning photos and videos along the way.",
 
   // Episódios, na ordem em que aparecem no site
   episodios: [
