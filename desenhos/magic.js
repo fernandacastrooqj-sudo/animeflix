@@ -23,6 +23,9 @@ window.DESENHOS.magic = {
     { titulo: "Episódio 4", url: "https://www.image2url.com/r2/default/videos/1798581465973-7b3c65ff-91a7-4c83-b144-8120877ce271.mp4" },
     { titulo: "Episódio 5", url: "https://github.com/fernandacastrooqj-sudo/animeflix-videos/releases/download/v1/mon5.mp4" },
     { titulo: "Episódio 6", url: "https://github.com/fernandacastrooqj-sudo/animeflix-videos/releases/download/v1/mon6.mp4" },
-    { titulo: "Episódio 7", url: "https://github.com/fernandacastrooqj-sudo/animeflix-videos/releases/download/v1/mon7.mp4" }
+    { titulo: "Episódio 7", url: "https://github.com/fernandacastrooqj-sudo/animeflix-videos/releases/download/v1/mon7.mp4" },
+    { titulo: "Episódio 8", url: "https://github.com/fernandacastrooqj-sudo/animeflix-videos/releases/download/v1/mon8.mp4" },
+    { titulo: "Episódio 9", url: "https://github.com/fernandacastrooqj-sudo/animeflix-videos/releases/download/v1/mon9.mp4" },
+    { titulo: "Episódio 10", url: "https://github.com/fernandacastrooqj-sudo/animeflix-videos/releases/download/v1/mon10.mp4" }
   ]
 };
