@@ -11,7 +11,7 @@ function carregarCurtidas(){var c=null;try{c=sb;}catch(e){}if(!c)return Promise.
 function el(tag,cls,texto){var e=document.createElement(tag);if(cls)e.className=cls;if(texto!=null)e.textContent=texto;return e;}
 /* ---------- Pesquisa avancada ---------- */
 function montarFiltros(){
-  var tela=document.getElementById('searchScreen');var grade=document.getElementById('resultadosBusca');
+  var tela=document.querySelector('.procura-wrap');var grade=document.getElementById('afResultados');if(tela&&!grade){grade=el('div','af-medalhas');grade.id='afResultados';grade.style.margin='18px 5%';tela.parentNode.insertBefore(grade,tela.nextSibling);}
   if(!tela||!grade||document.getElementById('afFiltros'))return;
   var cat=catalogo();
   var generos=['Todos'];cat.forEach(function(a){var g=generoDe(a);if(generos.indexOf(g)<0)generos.push(g);});
@@ -58,7 +58,7 @@ function montarFiltros(){
 }
 /* ---------- Player: qualidade real, continuar e proximo ---------- */
 function atualDoPlayer(){
-  var t=document.getElementById('playerTitulo');if(!t)return null;
+  var t=document.querySelector('.player-header h1');if(!t)return null;
   var m=t.textContent.match(/^(.*) - Epis\u00f3dio (\d+)\s*$/);if(!m)return null;
   var a=catalogo().filter(function(x){return x.titulo===m[1];})[0];
   return a?{anime:a,ep:parseInt(m[2],10)}:null;
@@ -68,7 +68,7 @@ var timerProximo=null;
 function fecharProximo(){if(timerProximo){clearInterval(timerProximo);timerProximo=null;}var b=document.getElementById('afProximo');if(b)b.remove();}
 function irProximo(){var atual=atualDoPlayer();fecharProximo();if(atual&&atual.anime.episodios&&atual.ep<atual.anime.episodios.length){try{tocarEpisodio(atual.anime.id,atual.ep+1);}catch(e){}}}
 function montarPlayer(){
-  var video=document.getElementById('videoPlayer');if(!video||document.getElementById('afPlayerExtra'))return;
+  var video=document.getElementById('playerVideo');if(!video||document.getElementById('afPlayerExtra'))return;
   var caixa=el('div','af-player-extra');caixa.id='afPlayerExtra';
   var labQ=el('label',null,'Qualidade');var selQ=document.createElement('select');selQ.id='afQualidade';labQ.appendChild(selQ);caixa.appendChild(labQ);
   var btnContinuar=el('button',null,'Continuar de onde parou');btnContinuar.type='button';caixa.appendChild(btnContinuar);
