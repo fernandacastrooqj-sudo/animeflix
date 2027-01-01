@@ -31,7 +31,7 @@
     Object.keys(prog).forEach(function(chave){
       var partes = chave.split(':');
       var p0 = prog[chave] || {}; var id = p0.id || partes.slice(0,-1).join(':');
-      var ep = parseInt(partes[partes.length-1],10) || 1;
+      var ep = p0.episodio || parseInt(partes[partes.length-1],10) || 1;
       var p = prog[chave] || {};
       if(!porAnime[id] || ep > porAnime[id].ep) porAnime[id] = {ep:ep, tempo:p.tempo||p.t||p.currentTime||0, duracao:p.duracao||p.d||p.duration||0};
     });
