@@ -13,8 +13,8 @@
   ];
   function catalogo(){
     var lista = [];
-    try{ lista = lista.concat(ANIME || []); }catch(e){}
-    try{ lista = lista.concat(DESENHOS || []); }catch(e){} try{ lista = lista.concat(window.DESENHOS || []); }catch(e){}
+    function add(src){ if(!src) return; if(Array.isArray(src)){ lista = lista.concat(src); } else { Object.keys(src).forEach(function(k){ var a = src[k]; if(a) lista.push({id:a.id||k, titulo:a.titulo, thumb:a.thumb}); }); } } try{ add(ANIME); }catch(e){}
+    try{ add(DESENHOS); }catch(e){} try{ add(window.DESENHOS); }catch(e){}
     var vistos = {}, saida = [];
     lista.forEach(function(a){ if(a && a.id && !vistos[a.id]){ vistos[a.id]=1; saida.push(a); } });
     return saida;
@@ -30,7 +30,7 @@
     var porAnime = {};
     Object.keys(prog).forEach(function(chave){
       var partes = chave.split(':');
-      var id = partes.slice(0,-1).join(':');
+      var p0 = prog[chave] || {}; var id = p0.id || partes.slice(0,-1).join(':');
       var ep = parseInt(partes[partes.length-1],10) || 1;
       var p = prog[chave] || {};
       if(!porAnime[id] || ep > porAnime[id].ep) porAnime[id] = {ep:ep, tempo:p.tempo||p.t||p.currentTime||0, duracao:p.duracao||p.d||p.duration||0};
