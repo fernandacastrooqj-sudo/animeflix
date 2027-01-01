@@ -26,7 +26,7 @@ function montarFiltros(){
   grade.parentNode.insertBefore(caixa,grade);
   function aplicar(){
     var input=document.getElementById('buscaInput')||tela.querySelector('input');
-    var termo=input?input.value.trim().toLowerCase():'';
+    var termo=input?input.value.trim().toLowerCase():'';var ativo=!!termo||sGenero.value!=='Todos'||sAno.value!=='Todos'||sPop.value!=='Padr\u00e3o'||sStatus.value!=='Todos';grade.style.display=ativo?'':'none';if(!ativo){contagem.textContent='';grade.textContent='';return;}
     var lista=catalogo().filter(function(a){
       if(termo&&((a.titulo+' '+(a.desc||'')).toLowerCase().indexOf(termo)<0))return false;
       if(sGenero.value!=='Todos'&&generoDe(a)!==sGenero.value)return false;
