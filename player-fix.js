@@ -9,4 +9,15 @@ meu.disabled=!real;
 meu.onclick=function(){if(real)real.click();};
 }
 setInterval(ajustar,500);ajustar();
+var ultimo=0,ultimoN=null;
+document.addEventListener('click',function(e){
+if(e.isTrusted)return;
+var b=e.target&&e.target.closest?e.target.closest('button'):null;if(!b)return;
+var t=b.textContent.trim();
+if(!/Episódio\s*\d+/.test(t)&&!/^Próximo episódio/.test(t))return;
+var n=(t.match(/(\d+)\)?$/)||[])[1]||null;
+var agora=Date.now();
+if(agora-ultimo<6000&&n!==ultimoN){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return;}
+ultimo=agora;ultimoN=n;
+},true);
 })();
