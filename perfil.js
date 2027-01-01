@@ -14,7 +14,7 @@
   function catalogo(){
     var lista = [];
     function add(src){ if(!src) return; if(Array.isArray(src)){ lista = lista.concat(src); } else { Object.keys(src).forEach(function(k){ var a = src[k]; if(a) lista.push({id:a.id||k, titulo:a.titulo, thumb:a.thumb}); }); } } try{ add(ANIME); }catch(e){}
-    try{ add(DESENHOS); }catch(e){} try{ add(window.DESENHOS); }catch(e){}
+    try{ add(ANIME); }catch(e){} try{ add(DESENHOS); }catch(e){} try{ add(window.DESENHOS); }catch(e){}
     var vistos = {}, saida = [];
     lista.forEach(function(a){ if(a && a.id && !vistos[a.id]){ vistos[a.id]=1; saida.push(a); } });
     return saida;
