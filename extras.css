@@ -1,0 +1,29 @@
+/* AnimeFlix - pesquisa avancada, player e conquistas (visual atual) */
+.af-filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0 8px;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(255,255,255,.04)}
+.af-filtros label{display:grid;gap:6px;font-size:.85rem;font-weight:750;color:#c9c9d1}
+.af-filtros select{min-height:50px;padding:10px 14px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#191922;color:#fff;font:inherit}
+.af-filtros .af-contagem{margin-left:auto;color:#c9c9d1;font-weight:700}
+.af-busca-meta{display:block;padding:0 14px 14px;color:#bdbdc8;font-size:.88rem}
+.af-player-extra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0;padding:14px 16px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.04)}
+.af-player-extra label{display:flex;gap:8px;align-items:center;font-weight:700}
+.af-player-extra select{min-height:48px;padding:9px 12px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#191922;color:#fff;font:inherit}
+.af-player-extra button{min-height:50px;padding:11px 18px;border:0;background:linear-gradient(145deg,#ff2d3a,#b8000d);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.af-player-extra button[disabled]{opacity:.45;cursor:not-allowed}
+.af-proximo{position:fixed;right:22px;bottom:22px;z-index:9999;max-width:min(420px,calc(100vw - 44px));padding:20px;border-radius:20px;background:rgba(12,12,18,.96);border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 60px rgba(0,0,0,.65);color:#fff}
+.af-proximo strong{display:block;font-size:1.25rem;margin-bottom:6px}
+.af-proximo p{margin:0 0 14px;color:#d7d7df}
+.af-proximo button{min-height:50px;margin-right:10px;padding:11px 18px;border:0;border-radius:999px;background:#e50914;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.af-proximo button.secundario{background:#2a2a35}
+.af-conquistas{width:min(1180px,calc(100% - 36px));margin:26px auto;padding:22px;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:linear-gradient(160deg,rgba(229,9,20,.14),rgba(255,255,255,.03))}
+.af-conquistas h2{margin:0 0 4px;font-size:clamp(1.5rem,3vw,2.2rem)}
+.af-nivel{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:14px 0}
+.af-nivel-badge{display:grid;place-items:center;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd166,#e50914 68%);color:#fff;font-weight:900;text-align:center;box-shadow:0 14px 34px rgba(229,9,20,.4)}
+.af-xp{flex:1;min-width:220px}.af-xp-barra{height:16px;border-radius:99px;background:#2a2a35;overflow:hidden}.af-xp-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff2d3a,#ffd166);transition:width .6s ease}
+.af-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.af-stat{padding:16px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}.af-stat b{display:block;font-size:1.7rem}.af-stat span{color:#bdbdc8}
+.af-medalhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.af-medalha{padding:18px;border-radius:18px;background:#17171f;border:1px solid rgba(255,255,255,.09);opacity:.55;filter:grayscale(.7)}
+.af-medalha.desbloqueada{opacity:1;filter:none;border-color:rgba(255,209,102,.65);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.af-medalha .icone{font-size:2.2rem;display:block;margin-bottom:8px}.af-medalha strong{display:block}.af-medalha span{color:#bdbdc8;font-size:.9rem}
+@media(max-width:700px){.af-filtros label{flex:1 1 42%}.af-filtros select{width:100%}.af-player-extra button,.af-player-extra label{flex:1 1 100%}.af-conquistas{width:calc(100% - 28px);padding:18px}.af-medalhas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1600px),(min-width:1280px) and (pointer:coarse){.af-filtros select,.af-player-extra select{min-height:64px;font-size:1.1rem}.af-player-extra button{min-height:64px;font-size:1.1rem}.af-conquistas{width:min(1500px,calc(100% - 96px))}.af-medalhas{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.af-medalha:focus-visible,.af-filtros select:focus-visible{outline:5px solid #fff;outline-offset:4px}}
