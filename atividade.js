@@ -35,7 +35,7 @@ function item(icone,anime,titulo,sub,pct){
 function desenhar(dados,nome){
   var tela=document.getElementById('profileScreen');if(!tela)return;
   var caixa=document.getElementById('afAtividade');
-  if(!caixa){caixa=el('section','af-atividade');caixa.id='afAtividade';var abas=document.getElementById('afPerfilAbas');var conquistas=document.getElementById('afConquistas');if(conquistas&&conquistas.parentNode)conquistas.parentNode.insertBefore(caixa,conquistas);else if(abas&&abas.parentNode)abas.parentNode.insertBefore(caixa,abas.nextSibling);else tela.appendChild(caixa);}
+  if(!caixa){caixa=el('section','af-atividade');caixa.id='afAtividade';}var abas=document.getElementById('afPerfilAbas');var numeros=tela.querySelector('.perfil-numeros');if(abas&&abas.parentNode)abas.parentNode.insertBefore(caixa,abas);else if(numeros&&numeros.parentNode)numeros.parentNode.insertBefore(caixa,numeros.nextSibling);else tela.appendChild(caixa);
   caixa.textContent='';
   caixa.appendChild(el('h2',null,'Atividade recente'));
   caixa.appendChild(el('p','af-sub','Comentou, curtiu e assistindo agora \u00b7 somente dados reais existentes.'));
