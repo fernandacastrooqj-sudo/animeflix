@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 function catalogo(){var l=[];function add(s){if(!s)return;if(Array.isArray(s))l=l.concat(s);else Object.keys(s).forEach(function(k){var a=s[k];if(a)l.push(Object.assign({id:a.id||k},a));});}try{add(ANIME);}catch(e){}try{add(DESENHOS);}catch(e){}try{add(window.DESENHOS);}catch(e){}var v={},o=[];l.forEach(function(a){if(a&&a.id&&!v[a.id]){v[a.id]=1;o.push(a);}});return o;}
-function anoDe(a){if(a.ano)return String(a.ano);try{var n=(NOVIDADES||[]).filter(function(x){return x.id===a.id||x.animeId===a.id;})[0];if(n&&n.data)return String(n.data).slice(-4);}catch(e){}return null;}
+function anoDe(a){var anos={'Magic Mess Academy':'2025','Uma Armadilha Chamada Desejo':'2017','\u9ed2\u9244\uff1a\u6700\u5f8c\u306e\u5951\u7d04':'2024'};if(anos[a.titulo])return anos[a.titulo];if(a.ano)return String(a.ano);try{var n=(NOVIDADES||[]).filter(function(x){return x.id===a.id||x.animeId===a.id;})[0];if(n&&n.data)return String(n.data).slice(-4);}catch(e){}return null;}
 function generoDe(a){return a.genero||a.genre||'A\u00e7\u00e3o';}
 function statusDe(a){return (a.episodios&&a.episodios.length)?'Dispon\u00edvel':'Em breve';}
 var curtidas={};
