@@ -66,7 +66,7 @@ function atualDoPlayer(){
 function progressoLocal(){var p={};try{p=lerJSON(chaveProgresso(),{})||{};}catch(e){}try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('progresso')>=0){var v=JSON.parse(localStorage.getItem(k)||'{}');Object.keys(v).forEach(function(ch){p[ch]=v[ch];});}});}catch(e){}return p;}
 var timerProximo=null;
 function fecharProximo(){if(timerProximo){clearInterval(timerProximo);timerProximo=null;}var b=document.getElementById('afProximo');if(b)b.remove();}
-function irProximo(){var atual=atualDoPlayer();fecharProximo();if(atual&&atual.anime.episodios&&atual.ep<atual.anime.episodios.length){try{tocarEpisodio(atual.anime.id,atual.ep+1);}catch(e){}}}
+function irProximo(){var atual=atualDoPlayer();fecharProximo();if(atual&&atual.anime.episodios&&atual.ep<atual.anime.episodios.length){try{tocarEpisodio(atual.anime.id,atual.ep);}catch(e){}}}
 function montarPlayer(){
   var video=document.getElementById('playerVideo');if(!video||document.getElementById('afPlayerExtra'))return;
   var caixa=el('div','af-player-extra');caixa.id='afPlayerExtra';
