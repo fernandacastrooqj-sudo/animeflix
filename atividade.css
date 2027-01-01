@@ -1,0 +1,14 @@
+/* AnimeFlix - Atividade recente no perfil (visual atual) */
+.af-atividade{width:min(1180px,calc(100% - 36px));margin:26px auto;padding:22px;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+.af-atividade h2{margin:0 0 4px;font-size:clamp(1.5rem,3vw,2.2rem)}
+.af-atividade .af-sub{margin:0 0 18px;color:#bdbdc8}
+.af-atividade-lista{display:grid;gap:14px}
+.af-atividade-item{display:flex;gap:16px;align-items:center;width:100%;padding:14px;border:1px solid rgba(255,255,255,.09)!important;border-radius:18px!important;background:#17171f!important;color:#fff!important;text-align:left;cursor:pointer;transition:transform .3s ease,box-shadow .3s ease}
+.af-atividade-item:hover,.af-atividade-item:focus-visible{transform:translateY(-3px);box-shadow:0 16px 38px rgba(0,0,0,.5)}
+.af-atividade-icone{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:linear-gradient(145deg,#ff2d3a,#8f0008);font-size:1.35rem}
+.af-atividade-item img{width:82px;height:118px;object-fit:cover;object-position:center top;border-radius:12px;flex:0 0 auto}
+.af-atividade-texto{flex:1;min-width:0}.af-atividade-texto strong{display:block;font-size:1.05rem;line-height:1.3}.af-atividade-texto span{display:block;color:#bdbdc8;margin-top:3px}
+.af-progresso{height:10px;margin-top:10px;border-radius:99px;background:#2a2a35;overflow:hidden}.af-progresso i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff2d3a,#ffd166)}
+.af-atividade-vazio{padding:22px;border:1px dashed rgba(255,255,255,.2);border-radius:18px;color:#c9c9d1;text-align:center}
+@media(max-width:700px){.af-atividade{width:calc(100% - 28px);padding:18px}.af-atividade-item{gap:12px;padding:12px}.af-atividade-icone{flex-basis:44px;width:44px;height:44px}.af-atividade-item img{width:64px;height:94px}}
+@media(min-width:1600px),(min-width:1280px) and (pointer:coarse){.af-atividade{width:min(1500px,calc(100% - 96px))}.af-atividade-item{min-height:150px;padding:20px}.af-atividade-item img{width:104px;height:150px}.af-atividade-texto strong{font-size:1.3rem}.af-atividade-item:focus-visible{outline:5px solid #fff;outline-offset:4px;transform:scale(1.02)}}
