@@ -1,0 +1,27 @@
+/* AnimeFlix - somente visual do perfil. Nao altera dados, botoes nem funcionamento existentes. */
+#profileScreen{padding:0 0 56px!important;background:linear-gradient(180deg,#14141c,#0b0b10 46%)}
+#profileScreen .perfil-topo{height:230px;margin:0!important;padding:22px clamp(18px,5vw,64px)!important;align-items:flex-start;background:linear-gradient(180deg,rgba(5,5,9,.25),rgba(5,5,9,.88)),linear-gradient(90deg,rgba(229,9,20,.35),transparent 55%),url('magic.jpg') center 22%/cover no-repeat;border-bottom:1px solid rgba(255,255,255,.08)}
+#profileScreen .perfil-cabeca{margin:-78px auto 0!important;padding:0 20px;position:relative;z-index:2}
+#profileScreen .perfil-foto{width:156px!important;height:156px!important;font-size:58px!important;border:5px solid #101016;box-shadow:0 18px 45px rgba(0,0,0,.65),0 0 0 2px rgba(229,9,20,.55)}
+#profileScreen #perfilNome{font-size:clamp(2rem,5vw,3.4rem)!important;letter-spacing:-.035em}
+#profileScreen .perfil-bio{max-width:680px;color:#d7d7df}
+#profileScreen .perfil-numeros{gap:clamp(24px,6vw,72px)!important;margin:22px 0 8px!important}
+#profileScreen .perfil-num b{font-size:1.65rem!important}
+#profileScreen .perfil-num span{color:#bdbdc8;text-transform:none}
+.af-perfil{width:min(1180px,calc(100% - 36px));margin:28px auto 8px}
+.af-perfil-abas{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.af-perfil-abas::-webkit-scrollbar{display:none}
+.af-perfil-aba{flex:0 0 auto;min-height:52px;padding:12px 20px;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;background:#191922!important;color:#eee!important;font:inherit;font-weight:750;cursor:pointer;transition:transform .25s ease,background .25s ease,box-shadow .25s ease}
+.af-perfil-aba b{display:inline-grid;place-items:center;min-width:28px;height:28px;margin-left:9px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.14);font-size:.9rem}
+.af-perfil-aba:hover,.af-perfil-aba:focus-visible{transform:translateY(-2px)}
+.af-perfil-aba.ativa{background:linear-gradient(145deg,#ff2d3a,#b8000d)!important;border-color:transparent!important;box-shadow:0 12px 30px rgba(229,9,20,.35)}
+.af-perfil-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:20px;padding:10px 0 22px}
+.af-perfil-card{display:block;width:100%;padding:0!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:20px!important;overflow:hidden;background:#17171f!important;color:#fff!important;text-align:left;cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.42);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease}
+.af-perfil-card img{width:100%;height:310px;object-fit:cover;object-position:center top;display:block;transition:transform .5s ease}
+.af-perfil-card:hover,.af-perfil-card:focus-visible{transform:translateY(-7px) scale(1.03);box-shadow:0 22px 50px rgba(0,0,0,.6)}
+.af-perfil-card:hover img{transform:scale(1.06)}
+.af-perfil-card strong{display:block;padding:14px 15px 3px;font-size:1.02rem;line-height:1.25}
+.af-perfil-card span{display:block;padding:0 15px 15px;color:#bdbdc8;font-size:.9rem}
+.af-perfil-vazio{grid-column:1/-1;padding:34px 22px;border:1px dashed rgba(255,255,255,.2);border-radius:20px;color:#c9c9d1;text-align:center;background:rgba(255,255,255,.03)}
+@media(max-width:700px){#profileScreen .perfil-topo{height:190px}#profileScreen .perfil-cabeca{margin-top:-64px!important}#profileScreen .perfil-foto{width:128px!important;height:128px!important;font-size:46px!important}.af-perfil{width:calc(100% - 28px);margin-top:20px}.af-perfil-aba{min-height:50px;padding:11px 16px}.af-perfil-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.af-perfil-card img{height:245px}}
+@media(min-width:1600px),(min-width:1280px) and (pointer:coarse){#profileScreen .perfil-topo{height:300px}#profileScreen .perfil-foto{width:190px!important;height:190px!important}.af-perfil{width:min(1500px,calc(100% - 96px))}.af-perfil-aba{min-height:68px;font-size:1.12rem;padding:15px 26px}.af-perfil-grade{grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:26px}.af-perfil-card img{height:400px}.af-perfil-card:focus-visible{transform:translateY(-9px) scale(1.07)}}
